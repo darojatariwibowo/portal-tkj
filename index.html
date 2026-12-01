@@ -1129,6 +1129,19 @@
       const match = url.match(regExp);
       return match ? `https://www.youtube.com/embed/${match[1]}` : "";
     }
+    function formatWaktuIndo(val) {
+      if (!val) return "-";
+      const str = val.toString().trim();
+      const d = new Date(str);
+      if (isNaN(d.getTime())) return str;
+      return d.toLocaleString("id-ID", {
+        day: "2-digit",
+        month: "short",
+        year: "numeric",
+        hour: "2-digit",
+        minute: "2-digit"
+      }).replace(/\./g, ":") + " WIB";
+    }
     async function ubahVisibilitasDokumen(idDok, statusBaru) {
       const labelAksi = statusBaru === 'HIDDEN' ? 'menyembunyikan dokumen ini dari siswa' : 'menampilkan dokumen ini kepada siswa';
       if (!confirm(`Apakah Bapak yakin ingin ${labelAksi}?`)) return;
@@ -1287,7 +1300,7 @@ function renderKaldikDinamis(data) {
         // Tampilkan urut kronologis (Unit 01 di atas -> Unit 11 di bawah)
         container.innerHTML = items.map(item => {
           const idDok = item[0];
-          const waktu = item[1];
+          const waktu = formatWaktuIndo(item[1]);
           const judul = item[4];
           const desc = item[5];
           const namaFile = item[6];
@@ -1337,9 +1350,10 @@ function renderKaldikDinamis(data) {
           if (kat === "LKPD") {
             if (currentRole === "siswa") {
               const sudahKumpul = semuaDataTugas.find(t => (t[2] || "").toString() === idDok && (t[4] || "").toString().trim() === currentUser.nisn);
-              if (sudahKumpul) {
-                actionBtns += `<span class="status-ok" style="padding:7px 12px; font-size:12.5px;">✅ Sudah Mengumpulkan (${sudahKumpul[0]})</span>`;
-              } else {
+             if (sudahKumpul) {
+              actionBtns += `<span class="status-ok" style="padding:7px 12px; font-size:12.5px;">✅ Sudah Mengumpulkan (${formatWaktuIndo(sudahKumpul[0])})</span>`;
+              actionBtns += `<button class="btn-sm btn-indigo" onclick="bukaModalKumpul('${idDok}', '${judul.replace(/'/g, "\\'")}')">🔄 Kirim Ulang / Revisi</button>`;
+            } else {
                 actionBtns += `<button class="btn-sm btn-indigo" onclick="bukaModalKumpul('${idDok}', '${judul.replace(/'/g, "\\'")}')">📤 Upload Jawaban Tugas</button>`;
               }
             } else {
