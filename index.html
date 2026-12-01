@@ -1132,7 +1132,15 @@
     function formatWaktuIndo(val) {
       if (!val) return "-";
       const str = val.toString().trim();
-      const d = new Date(str);
+      let d;
+      // Deteksi format Indonesia "dd/MM/yyyy HH:mm:ss" agar bulan & tanggal tidak tertukar
+      const mIndo = str.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})(?:[\s,]+(\d{1,2}):(\d{1,2})(?::(\d{1,2}))?)?$/);
+      if (mIndo) {
+        const [, tgl, bln, thn, jam = "0", mnt = "0", dtk = "0"] = mIndo;
+        d = new Date(Number(thn), Number(bln) - 1, Number(tgl), Number(jam), Number(mnt), Number(dtk));
+      } else {
+        d = new Date(str);
+      }
       if (isNaN(d.getTime())) return str;
       return d.toLocaleString("id-ID", {
         day: "2-digit",
