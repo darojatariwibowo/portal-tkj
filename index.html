@@ -1296,8 +1296,8 @@ function renderKaldikDinamis(data) {
           const linkVideo = item[9];
           const statusDok = (item[10] || "AKTIF").toString().toUpperCase().trim();
         const isHidden = (statusDok === "HIDDEN");
-        if (currentRole !== "guru" && isHidden) return "";
-        const badgeHidden = (currentRole === "guru" && isHidden)
+        if (currentRole !== "admin" && isHidden) return "";
+        const badgeHidden = (currentRole === "admin" && isHidden)
           ? `<span style="background:#fef3c7; color:#b45309; font-size:11px; padding:2px 8px; border-radius:99px; margin-left:8px; font-weight:600;">Tersembunyi dari Siswa</span>`
           : "";
           
@@ -1327,7 +1327,7 @@ function renderKaldikDinamis(data) {
           if (linkView && kat !== "VIDEO") {
             actionBtns += `<a href="${linkView}" target="_blank" class="btn-sm btn-sky">👁️ Pratinjau Drive</a>`;
           }
-          if (currentRole === "guru") {
+          if (currentRole === "admin") {
           if (isHidden) {
             actionBtns += `<button class="btn-sm" style="background:#10b981; color:#fff;" onclick="ubahVisibilitasDokumen('${idDok}', 'AKTIF')">👁️ Tampilkan ke Siswa</button>`;
           } else {
