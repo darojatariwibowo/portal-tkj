@@ -1129,6 +1129,23 @@
       const match = url.match(regExp);
       return match ? `https://www.youtube.com/embed/${match[1]}` : "";
     }
+    async function ubahVisibilitasDokumen(idDok, statusBaru) {
+      const labelAksi = statusBaru === 'HIDDEN' ? 'menyembunyikan dokumen ini dari siswa' : 'menampilkan dokumen ini kepada siswa';
+      if (!confirm(`Apakah Bapak yakin ingin ${labelAksi}?`)) return;
+      try {
+        await fetch(API_URL, {
+          method: "POST",
+          body: JSON.stringify({
+            action: "ubahStatusMateri",
+            idDokumen: idDok,
+            statusBaru: statusBaru
+          })
+        });
+        muatDataServer();
+      } catch (err) {
+        alert("Gagal memperbarui status dokumen: " + err);
+      }
+    }
 function renderKaldikDinamis(data) {
       const box = document.getElementById('kaldik-dinamis-container');
       if (!box) return;
@@ -1277,7 +1294,13 @@ function renderKaldikDinamis(data) {
           const linkView = item[7];
           const linkDownload = item[8];
           const linkVideo = item[9];
-
+          const statusDok = (item[10] || "AKTIF").toString().toUpperCase().trim();
+        const isHidden = (statusDok === "HIDDEN");
+        if (currentRole !== "guru" && isHidden) return "";
+        const badgeHidden = (currentRole === "guru" && isHidden)
+          ? `<span style="background:#fef3c7; color:#b45309; font-size:11px; padding:2px 8px; border-radius:99px; margin-left:8px; font-weight:600;">Tersembunyi dari Siswa</span>`
+          : "";
+          
           let extraHtml = "";
           if (kat === "VIDEO" && linkVideo) {
             const embedUrl = ubahKeEmbedYouTube(linkVideo);
@@ -1304,6 +1327,13 @@ function renderKaldikDinamis(data) {
           if (linkView && kat !== "VIDEO") {
             actionBtns += `<a href="${linkView}" target="_blank" class="btn-sm btn-sky">👁️ Pratinjau Drive</a>`;
           }
+          if (currentRole === "guru") {
+          if (isHidden) {
+            actionBtns += `<button class="btn-sm" style="background:#10b981; color:#fff;" onclick="ubahVisibilitasDokumen('${idDok}', 'AKTIF')">👁️ Tampilkan ke Siswa</button>`;
+          } else {
+            actionBtns += `<button class="btn-sm" style="background:#f59e0b; color:#fff;" onclick="ubahVisibilitasDokumen('${idDok}', 'HIDDEN')">🙈 Sembunyikan</button>`;
+          }
+        }
           if (kat === "LKPD") {
             if (currentRole === "siswa") {
               const sudahKumpul = semuaDataTugas.find(t => (t[2] || "").toString() === idDok && (t[4] || "").toString().trim() === currentUser.nisn);
@@ -1325,7 +1355,7 @@ function renderKaldikDinamis(data) {
             <div class="doc-card">
               <div class="doc-card-header">
                 <div>
-                  <div class="doc-card-title">${judul}</div>
+                  <div class="doc-card-title">${judul}${badgeHidden}</div>
                   <div class="doc-card-meta">Dipublikasikan: ${waktu}</div>
                 </div>
               </div>
