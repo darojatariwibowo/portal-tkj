@@ -1357,9 +1357,15 @@ function renderKaldikDinamis(data) {
                 actionBtns += `<button class="btn-sm btn-indigo" onclick="bukaModalKumpul('${idDok}', '${judul.replace(/'/g, "\\'")}')">📤 Upload Jawaban Tugas</button>`;
               }
             } else {
-              const jmlKumpul = semuaDataTugas.filter(t => (t[2] || "").toString() === idDok).length;
+            const listKumpul = semuaDataTugas.filter(t => (t[2] || "").toString() === idDok);
+            const jmlKumpul = listKumpul.length;
+            const urlFolderUnit = listKumpul.find(t => t[11]) ? listKumpul.find(t => t[11])[11] : "";
+            if (urlFolderUnit) {
+              actionBtns += `<a href="${urlFolderUnit}" target="_blank" class="btn-sm btn-emerald" style="text-decoration:none;">📂 Buka Folder Unit (${jmlKumpul} siswa)</a>`;
+            } else {
               actionBtns += `<span class="status-ok" style="padding:6px 10px;">📁 Folder Tugas Unit: ${jmlKumpul} siswa mengumpulkan</span>`;
             }
+          }
           }
           if (currentRole === "admin" && kat !== "LKPD") {
             actionBtns += `<button class="btn-sm btn-danger" onclick="hapusDokumen('${idDok}')">🗑️ Hapus</button>`;
