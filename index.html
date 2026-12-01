@@ -60,8 +60,8 @@
     /* BERANDA PILIH MAPEL */
     #home-mapel-view { max-width: 1140px; margin: 28px auto; padding: 0 20px; }
     .welcome-banner { background: linear-gradient(135deg, #0f172a, #1e293b); color: white; padding: 24px 28px; border-radius: 12px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px; margin-bottom: 24px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
-    .token-box { background: rgba(255,255,255,0.1); padding: 12px 16px; border-radius: 8px; display: flex; gap: 8px; align-items: center; }
-    .token-box input { width: 120px; padding: 7px 10px; border-radius: 6px; border: none; font-weight: bold; text-transform: uppercase; text-align: center; color: #0f172a; }
+    .token-box { background: rgba(255,255,255,0.1); padding: 12px 16px; border-radius: 8px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .token-box input { width: 110px; padding: 7px 10px; border-radius: 6px; border: none; font-weight: bold; text-transform: uppercase; text-align: center; color: #0f172a; }
     .btn-sm { padding: 7px 13px; border: none; border-radius: 6px; font-weight: 600; font-size: 12.5px; cursor: pointer; transition: 0.2s; text-decoration: none; display: inline-flex; align-items: center; gap: 5px; }
     .btn-sky { background: #38bdf8; color: #0f172a; }
     .btn-sky:hover { background: #7dd3fc; }
@@ -75,7 +75,7 @@
     .btn-archive { background: #e2e8f0; color: #475569; }
     .btn-archive:hover { background: #cbd5e1; }
 
-    .section-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; }
+    .section-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; flex-wrap: wrap; gap: 10px; }
     .mapel-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 20px; }
     .mapel-card { background: #ffffff; border-radius: 12px; padding: 22px; box-shadow: 0 2px 6px rgba(0,0,0,0.06); border-top: 5px solid #0284c7; transition: 0.25s; display: flex; flex-direction: column; justify-content: space-between; }
     .mapel-card.arsip { border-top-color: #94a3b8; opacity: 0.78; background: #f8fafc; }
@@ -116,6 +116,11 @@
     .sub-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 18px; border-bottom: 1px solid #e2e8f0; padding-bottom: 12px; }
     .sub-tab { padding: 7px 14px; background: #f1f5f9; border-radius: 6px; font-size: 13px; font-weight: 600; cursor: pointer; color: #475569; border: 1px solid transparent; }
     .sub-tab.active { background: #e0f2fe; color: #0284c7; border-color: #7dd3fc; }
+
+    /* SEARCH BAR DOKUMEN */
+    .doc-search-box { margin-bottom: 14px; display: flex; gap: 8px; align-items: center; }
+    .doc-search-box input { flex: 1; padding: 9px 14px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 13.5px; background: #f8fafc; }
+    .doc-search-box input:focus { outline: none; border-color: #0284c7; background: #fff; }
 
     /* BAR UPLOAD & KARTU DOKUMEN ASLI */
     .upload-strip { background: #eff6ff; border: 1px dashed #3b82f6; border-radius: 8px; padding: 12px 16px; margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
@@ -276,6 +281,7 @@
           <span style="font-size:12px; color:#cbd5e1;">TOKEN HARI INI:</span>
           <input type="text" id="input-token-baru" value="..." />
           <button class="btn-sm btn-sky" onclick="simpanTokenBaru()">Update</button>
+          <button class="btn-sm btn-emerald" id="btn-sync-drive" onclick="sinkronkanDriveSekarang()">🔄 Sinkronkan Drive</button>
         </div>
       </div>
 
@@ -295,7 +301,7 @@
         <div class="sidebar">
           <div class="sidebar-header">
             <span id="ws-kelas-badge">KELAS X TKJ</span>
-            <h3 id="ws-mapel-title">Dasar-Dasar Kejuruan TKJ</h3>
+            <h3 id="ws-mapel-title">Dasar-Dasar Program Keahlian TKJ</h3>
           </div>
 
           <div class="menu-group-title">Navigasi Utama</div>
@@ -310,18 +316,18 @@
         </div>
 
         <div class="workspace-main">
-          <!-- 1. PANEL AKADEMIK (KALDIK, CP, ATP UNTUK GURU & SISWA; PROTA/PROSEM/MODUL AJAR KHUSUS GURU) -->
+          <!-- 1. PANEL AKADEMIK -->
           <div id="panel-akademik" class="panel active">
             <h2>📂 Kurikulum & Administrasi Akademik (TA 2026/2027)</h2>
             <div class="sub-tabs">
               <div class="sub-tab active" onclick="pilihSubAkademik('sub-kaldik', this)">1. Kalender Pendidikan</div>
               <div class="sub-tab" onclick="pilihSubAkademik('sub-cp', this)">2. Capaian Pembelajaran (CP)</div>
               <div class="sub-tab" onclick="pilihSubAkademik('sub-atp', this)">3. ATP Terperinci</div>
-              <div class="sub-tab admin-only-tab" onclick="pilihSubAkademik('sub-prota', this)">4. PROTA & PROSEM (Guru)</div>
+              <div class="sub-tab admin-only-tab" onclick="pilihSubAkademik('sub-prota', this)">4. Analisis, PROTA & PROSEM (Guru)</div>
               <div class="sub-tab admin-only-tab" onclick="pilihSubAkademik('sub-rpp', this)">5. Modul Ajar (Guru)</div>
             </div>
 
-            <!-- SUB 1: KALENDER PENDIDIKAN (GURU & SISWA + BISA UPLOAD/DOWNLOAD FILE ASLI) -->
+            <!-- SUB 1: KALENDER PENDIDIKAN -->
             <div id="sub-kaldik" class="akad-sub">
               <div class="upload-strip admin-only-el">
                 <span>📎 File Asli Kalender Pendidikan (PDF/DOCX siap cetak & unduh siswa):</span>
@@ -358,129 +364,42 @@
               </div>
             </div>
 
-            <!-- SUB 2: CAPAIAN PEMBELAJARAN (GURU & SISWA + BISA UPLOAD/DOWNLOAD FILE ASLI) -->
+            <!-- SUB 2: CAPAIAN PEMBELAJARAN (DINAMIS PER MAPEL) -->
             <div id="sub-cp" class="akad-sub" style="display:none;">
               <div class="upload-strip admin-only-el">
-                <span>📎 File Asli Capaian Pembelajaran (DOCX/PDF siap cetak & unduh siswa):</span>
+                <span>📎 File Asli Capaian Pembelajaran (DOCX/PDF khusus mata pelajaran ini):</span>
                 <button class="btn-sm btn-sky" onclick="bukaModalUpload('CP', 'Dokumen Capaian Pembelajaran (CP)')">+ Upload File CP</button>
               </div>
               <div id="list-dok-CP"></div>
-
-              <div class="akad-card">
-                <span class="badge-sem">ELEMEN 1</span>
-                <h4>Perencanaan dan Pengalamatan Jaringan</h4>
-                <p>Pada akhir fase F, peserta didik mampu merencanakan topologi dan arsitektur jaringan sesuai kebutuhan, mengumpulkan kebutuhan teknis pengguna yang menggunakan jaringan, mengumpulkan data peralatan jaringan dengan teknologi yang sesuai, melakukan pengalamatan jaringan, memahami CIDR dan VLSM, dan menghitung subnetting.</p>
-              </div>
-              <div class="akad-card">
-                <span class="badge-sem">ELEMEN 2</span>
-                <h4>Teknologi Jaringan Kabel dan Nirkabel</h4>
-                <p>Pada akhir fase F, peserta didik mampu menginstalasi jaringan kabel dan nirkabel, melakukan perawatan dan perbaikan jaringan kabel dan nirkabel, memahami standar jaringan nirkabel, memilih teknologi jaringan nirkabel indoor dan outdoor sesuai kebutuhan, melakukan instalasi perangkat jaringan nirkabel, menguji instalasi perangkat jaringan nirkabel, menjelaskan konsep layanan Voice over IP (VoIP), mengkonfigurasi layanan Voice over IP (VoIP), memahami jaringan fiber optic, memahami jenis-jenis kabel fiber optic, memilih kabel fiber optic, menerapkan fungsi alat kerja fiber optic, menggunakan alat kerja fiber optic, melakukan sambungan fiber optic, dan melakukan perbaikan jaringan fiber optic.</p>
-              </div>
-              <div class="akad-card">
-                <span class="badge-sem">ELEMEN 3</span>
-                <h4>Keamanan Jaringan</h4>
-                <p>Pada akhir fase F, peserta didik mampu memahami kebijakan penggunaan jaringan, memahami kemungkinan ancaman dan serangan terhadap keamanan jaringan, menentukan sistem keamanan jaringan yang dibutuhkan, memahami firewall pada host dan server, memahami kebutuhan persyaratan alat-alat untuk membangun server firewall, menganalisis konsep dan implementasi firewall di host dan server, memahami fungsi dan cara kerja server autentifikasi, memahami kebutuhan persyaratan alat-alat untuk membangun server autentifikasi, menganalisis cara kerja sistem pendeteksi dan penahan ancaman/serangan yang masuk ke jaringan, menganalisis fungsi dan tata cara pengamanan server-server layanan pada jaringan, dan memahami tata cara pengamanan komunikasi data menggunakan teknik kriptografi.</p>
-              </div>
-              <div class="akad-card">
-                <span class="badge-sem">ELEMEN 4</span>
-                <h4>Pemasangan dan Konfigurasi Perangkat Jaringan</h4>
-                <p>Pada akhir fase F, peserta didik mampu memasang perangkat jaringan ke dalam sistem jaringan, mengganti perangkat jaringan sesuai dengan kebutuhan, menjelaskan konsep VLAN, mengkonfigurasi dan menguji VLAN, memahami proses routing dan jenis-jenis routing, mengkonfigurasi, menganalisis permasalahan dan memperbaiki konfigurasi routing statis dan routing dinamis, mengkonfigurasi NAT, menganalisis permasalahan internet gateway dan memperbaiki konfigurasi NAT, mengkonfigurasi, menganalisis permasalahan dan memperbaiki konfigurasi proxy server, manajemen bandwidth dan load balancing.</p>
-              </div>
-              <div class="akad-card">
-                <span class="badge-sem">ELEMEN 5</span>
-                <h4>Administrasi Sistem Jaringan</h4>
-                <p>Pada akhir fase F, peserta didik mampu menginstalasi sistem operasi jaringan, menjelaskan konsep, menginstalasi services, mengkonfigurasi dan menguji konfigurasi remote server, DHCP server, DNS server, FTP server, file server, web server, mail server, database server, Control Panel Hosting, Share Hosting Server, Dedicated Hosting Server, Virtual Private Server, VPN server, sistem kontrol dan monitoring.</p>
-              </div>
+              <div id="cp-ringkasan-dinamis"></div>
             </div>
 
-            <!-- SUB 3: ATP TERPERINCI (GURU & SISWA + BISA UPLOAD/DOWNLOAD FILE ASLI) -->
+            <!-- SUB 3: ATP TERPERINCI -->
             <div id="sub-atp" class="akad-sub" style="display:none;">
               <div class="upload-strip admin-only-el">
-                <span>📎 File Asli Alur Tujuan Pembelajaran (DOCX/PDF siap cetak & unduh siswa):</span>
+                <span>📎 File Asli Alur Tujuan Pembelajaran (DOCX/PDF khusus mata pelajaran ini):</span>
                 <button class="btn-sm btn-sky" onclick="bukaModalUpload('ATP', 'Dokumen Alur Tujuan Pembelajaran (ATP)')">+ Upload File ATP</button>
               </div>
               <div id="list-dok-ATP"></div>
-
-              <div class="akad-card" style="border-left-color:#059669;">
-                <h4>🗺️ Pemetaan Alur Tujuan Pembelajaran (ATP) Fase F — Pola 3 Semester KBM + 1 Semester PKL</h4>
-                <p>Dirancang sesuai struktur Kurikulum Merdeka SMK agar seluruh materi instalasi fisik & manajemen jaringan tuntas di Kelas XI sebelum siswa terjun ke DUDIKA maupun menghadapi Uji Kompetensi Keahlian (UKK).</p>
-              </div>
-
-              <table class="std-table">
-                <thead>
-                  <tr>
-                    <th style="width:17%;">Jenjang / Waktu</th>
-                    <th style="width:28%;">Kelompok Materi & Kode TP</th>
-                    <th>Rincian Materi Praktikum Terperinci (Standar DUDI)</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr>
-                    <td><strong>Kelas XI</strong><br><span class="status-ok">Semester 1 (Ganjil)</span></td>
-                    <td>
-                      <strong>1. Perencanaan Jaringan</strong> (1.1–1.3)<br>
-                      <strong>2. Pemasangan Perangkat</strong> (4.1–4.2)<br>
-                      <strong>3. Jaringan Nirkabel</strong> (2.2–2.3)<br>
-                      <strong>4. Manajemen Jaringan (Dasar)</strong> (4.3–4.7)
-                    </td>
-                    <td>
-                      • Analisis kebutuhan teknis & desain topologi perkantoran/sekolah.<br>
-                      • Pengalamatan IPv4, CIDR, VLSM, dan perhitungan Subnetting.<br>
-                      • Instalasi & perawatan jaringan kabel UTP serta Wireless Indoor/Outdoor (Point-to-Point & Point-to-Multipoint).<br>
-                      • <strong>Manajemen Jaringan Dasar:</strong> Konfigurasi Switch Manageable & VLAN (Access/Trunk IEEE 802.1Q), <em>Inter-VLAN Routing</em>, <em>Static Routing</em>, <em>Default Route</em>, serta Internet Gateway (<em>Source NAT Masquerade</em> & <em>Destination NAT Port Forwarding</em>).
-                    </td>
-                  </tr>
-                  <tr>
-                    <td><strong>Kelas XI</strong><br><span class="status-ok">Semester 2 (Genap)</span></td>
-                    <td>
-                      <strong>5. Instalasi Fiber Optic</strong> (2.4–2.5)<br>
-                      <strong>6. Administrasi Server</strong> (5.1)<br>
-                      <strong>7. Manajemen Jaringan (Lanjutan)</strong> (4.8–4.11)
-                    </td>
-                    <td>
-                      • <strong>Fiber Optic (Bekal Utama ISP):</strong> Pengenalan kabel single/multi-mode, penggunaan Cleaver, Fusion Splicer, OPM, OTDR, dan troubleshooting redaman kabel FO.<br>
-                      • <strong>Administrasi Server Linux:</strong> Instalasi & pengujian Remote (SSH), DHCP, DNS (Bind9), FTP, File Server (Samba), Web Server (Apache/Nginx), dan Database Server.<br>
-                      • <strong>Manajemen Jaringan Lanjutan:</strong> <em>Dynamic Routing</em> (OSPF), <em>Transparent Web Proxy</em> & filtering konten, <em>Manajemen Bandwidth (QoS)</em> dengan Simple Queue, Queue Tree + Mangle, PCQ, serta <em>Load Balancing & Failover</em> 2 jalur ISP (PCC/Recursive Gateway).
-                    </td>
-                  </tr>
-                  <tr>
-                    <td><strong>Kelas XII</strong><br><span class="status-ok">Semester 1 (Ganjil)</span></td>
-                    <td>
-                      <strong>8. Instalasi VoIP</strong> (2.1)<br>
-                      <strong>9. Server Hosting & VPN</strong> (5.2)<br>
-                      <strong>10. Keamanan Jaringan</strong> (3.1–3.6)
-                    </td>
-                    <td>
-                      • Konfigurasi server VoIP (Asterisk/Briker) dan ekstensi dial-plan.<br>
-                      • Layanan Server Skala Luas: Control Panel Hosting, Shared/Dedicated Hosting, VPS, VPN Server (PPTP/L2TP/WireGuard), dan Network Monitoring (Zabbix/The Dude).<br>
-                      • <strong>Keamanan Siber:</strong> Analisis serangan jaringan, Firewall Filter & Raw pada Router/Host, <em>Host Hardening</em>, pembangunan zona <em>DMZ</em>, Server Autentikasi (RADIUS), IDS/IPS (Snort), serta pengamanan komunikasi data dengan kriptografi (SSL/TLS).
-                    </td>
-                  </tr>
-                  <tr>
-                    <td><strong>Kelas XII</strong><br><span class="status-ok" style="background:#e0f2fe; color:#0369a1;">Semester 2 (Genap)</span></td>
-                    <td><strong>Praktik Kerja Lapangan (PKL)</strong></td>
-                    <td>
-                      • Magang penuh di DUDIKA selama 1 semester (monitoring presensi GPS & jurnal harian melalui Portal TKJ) serta pemantapan akhir Uji Kompetensi Keahlian (UKK).
-                    </td>
-                  </tr>
-                </tbody>
-              </table>
             </div>
 
-            <!-- SUB 4: PROTA & PROSEM (KHUSUS GURU + BISA UPLOAD & DOWNLOAD FILE ASLI) -->
+            <!-- SUB 4: ANALISIS, PROTA & PROSEM (KHUSUS GURU) -->
             <div id="sub-prota" class="akad-sub" style="display:none;">
               <div class="upload-strip">
-                <span>🔒 Arsip Khusus Guru: Upload file PROTA & PROSEM asli (DOCX/XLSX/PDF) agar siap diunduh & dicetak kapan saja.</span>
-                <button class="btn-sm btn-emerald" onclick="bukaModalUpload('PROTA_PROSEM', 'Upload PROTA / PROSEM')">+ Upload PROTA / PROSEM</button>
+                <span>🔒 Arsip Khusus Guru: Analisis Minggu Efektif (0001_A), PROTA & PROSEM (0001_C).</span>
+                <button class="btn-sm btn-emerald" onclick="bukaModalUpload('PROTA', 'Upload Analisis / PROTA / PROSEM')">+ Upload PROTA / PROSEM</button>
               </div>
-              <div id="list-dok-PROTA_PROSEM"></div>
+              <div id="list-dok-PROTA"></div>
             </div>
 
-            <!-- SUB 5: MODUL AJAR (KHUSUS GURU + BISA UPLOAD & DOWNLOAD FILE ASLI) -->
+            <!-- SUB 5: MODUL AJAR (KHUSUS GURU) -->
             <div id="sub-rpp" class="akad-sub" style="display:none;">
               <div class="upload-strip">
-                <span>🔒 Arsip Khusus Guru: Upload Modul Ajar per Topik/Elemen (DOCX/PDF) agar identik dengan hardcopy laporan mengajar.</span>
+                <span>🔒 Arsip Khusus Guru: Modul Ajar per Topik/Unit (001_A dst.) siap unduh & cetak.</span>
                 <button class="btn-sm btn-emerald" onclick="bukaModalUpload('MODUL_AJAR', 'Upload Modul Ajar / RPP')">+ Upload Modul Ajar</button>
+              </div>
+              <div class="doc-search-box">
+                <input type="text" placeholder="🔍 Cari Modul Ajar (misal: Unit 01, TP1.2, Jaringan)..." onkeyup="filterKartuDokumen('list-dok-MODUL_AJAR', this.value)" />
               </div>
               <div id="list-dok-MODUL_AJAR"></div>
             </div>
@@ -517,51 +436,56 @@
                 <div class="sub-tab" onclick="pilihSubKBM('kbm-absensi', this)">5. Monitoring Kehadiran</div>
               </div>
 
-              <!-- TAB 1: MATERI & SIMULASI (GURU & SISWA + UPLOAD/DOWNLOAD ASLI) -->
+              <!-- TAB 1: MATERI & SIMULASI -->
               <div id="kbm-materi" class="kbm-sub">
                 <div class="upload-strip admin-only-el">
-                  <span>📚 Publikasikan Bahan Ajar, Slide PPT, atau File Simulasi (.pkt / .pka):</span>
+                  <span>📚 Bahan Ajar / Handout (001_B) & Slide Presentasi (001_C):</span>
                   <button class="btn-sm btn-emerald" onclick="bukaModalUpload('MATERI', 'Upload Materi / Simulasi')">+ Upload Materi / Simulasi</button>
+                </div>
+                <div class="doc-search-box">
+                  <input type="text" placeholder="🔍 Cari Handout atau Slide Presentasi (misal: Unit 01, Handout, Slide)..." onkeyup="filterKartuDokumen('list-dok-MATERI', this.value)" />
                 </div>
                 <div id="list-dok-MATERI"></div>
               </div>
 
-              <!-- TAB 2: VIDEO TUTORIAL (GURU & SISWA + EMBED YOUTUBE / DOWNLOAD) -->
+              <!-- TAB 2: VIDEO TUTORIAL -->
               <div id="kbm-video" class="kbm-sub" style="display:none;">
                 <div class="upload-strip admin-only-el">
-                  <span>🎬 Tambahkan Link Video Tutorial YouTube atau Upload Video Praktik:</span>
+                  <span>🎬 Video Tutorial YouTube (Otomatis dari file 001_E di Drive atau tambah manual):</span>
                   <button class="btn-sm btn-indigo" onclick="bukaModalUpload('VIDEO', 'Tambah Video Tutorial')">+ Tambah Video Tutorial</button>
                 </div>
                 <div id="list-dok-VIDEO"></div>
               </div>
 
-              <!-- TAB 3: JOBSHEET & PERINTAH CLI (GURU & SISWA + COPY CLI & DOWNLOAD JOBSHEET) -->
+              <!-- TAB 3: JOBSHEET & PERINTAH CLI -->
               <div id="kbm-jobsheet" class="kbm-sub" style="display:none;">
                 <div class="upload-strip admin-only-el">
-                  <span>🛠️ Tambahkan Jobsheet Praktikum (DOCX/PDF) & Skrip CLI MikroTik/Linux:</span>
+                  <span>🛠️ Jobsheet Praktikum (001_D) & Skrip CLI:</span>
                   <button class="btn-sm btn-sky" onclick="bukaModalUpload('JOBSHEET', 'Tambah Jobsheet & CLI')">+ Upload Jobsheet / CLI</button>
+                </div>
+                <div class="doc-search-box">
+                  <input type="text" placeholder="🔍 Cari Jobsheet Praktikum (misal: Unit 01, Unit 02)..." onkeyup="filterKartuDokumen('list-dok-JOBSHEET', this.value)" />
                 </div>
                 <div id="list-dok-JOBSHEET"></div>
               </div>
 
-              <!-- TAB 4: LKPD & KUMPUL TUGAS (GURU BUAT LKPD & CEK FILE SISWA; SISWA DOWNLOAD LKPD & UPLOAD JAWABAN) -->
+              <!-- TAB 4: LKPD & KUMPUL TUGAS (OTOMATIS TERHUBUNG DENGAN JOBSHEET 001_D) -->
               <div id="kbm-tugas" class="kbm-sub" style="display:none;">
                 <div class="upload-strip admin-only-el">
-                  <span>📝 Buat Topik LKPD / Penilaian per Materi (Siswa otomatis bisa download LKPD & upload jawaban):</span>
-                  <button class="btn-sm btn-amber" onclick="bukaModalUpload('LKPD', 'Buat LKPD / Tugas Baru')">+ Buat LKPD / Tugas</button>
+                  <span>📝 Slot Pengumpulan Tugas per Unit Jobsheet (Otomatis terbuat dari Jobsheet Drive & folder Drive siswa):</span>
+                  <button class="btn-sm btn-amber" onclick="bukaModalUpload('LKPD', 'Buat LKPD / Tugas Tambahan')">+ Buat Tugas Tambahan</button>
                 </div>
                 <div id="list-dok-LKPD"></div>
 
-                <!-- REKAP JAWABAN TUGAS SISWA UNTUK GURU -->
                 <div id="rekap-tugas-admin" style="display:none; margin-top:24px; border-top:2px solid #e2e8f0; padding-top:16px;">
                   <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-                    <h3 style="font-size:16px; color:#0f172a;">📥 File Jawaban Tugas / LKPD Terkumpul (Otomatis di Drive)</h3>
+                    <h3 style="font-size:16px; color:#0f172a;">📥 File Jawaban Tugas / Jobsheet Terkumpul (Tersimpan per Folder Unit di Drive)</h3>
                     <button class="btn-sm btn-sky" onclick="muatDataServer()">🔄 Refresh</button>
                   </div>
                   <div style="overflow-x:auto;">
                     <table class="std-table">
                       <thead>
-                        <tr><th>Waktu</th><th>Siswa & Kelas</th><th>Judul LKPD</th><th>Catatan</th><th>File Jawaban</th></tr>
+                        <tr><th>Waktu</th><th>Siswa & Kelas</th><th>Unit Jobsheet / LKPD</th><th>Catatan</th><th>File Jawaban</th></tr>
                       </thead>
                       <tbody id="tabel-tugas-masuk">
                         <tr><td colspan="5" style="text-align:center;">Memuat tugas masuk...</td></tr>
@@ -571,7 +495,7 @@
                 </div>
               </div>
 
-              <!-- TAB 5: MONITORING KEHADIRAN -->
+              <!-- TAB 5: MONITORING KEHADIRAN (TERFILTER SESUAI KELAS MAPEL) -->
               <div id="kbm-absensi" class="kbm-sub" style="display:none;">
                 <div style="display:flex; justify-content:space-between; align-items:center;">
                   <strong id="judul-log-absen">Log Kehadiran Siswa Real-Time</strong>
@@ -760,7 +684,7 @@
     </div>
   </div>
 
-  <!-- MODAL UPLOAD DOKUMEN GURU (100% FILE ASLI KE DRIVE & BISA DIDOWNLOAD) -->
+  <!-- MODAL UPLOAD DOKUMEN GURU -->
   <div id="modal-upload-dok" class="modal">
     <div class="modal-content">
       <h3 id="modal-upload-title" style="margin-bottom:6px;">Upload Dokumen</h3>
@@ -792,7 +716,7 @@
   <!-- MODAL KUMPUL TUGAS SISWA -->
   <div id="modal-kumpul-siswa" class="modal">
     <div class="modal-content">
-      <h3 style="margin-bottom:6px;">📤 Kumpulkan Jawaban LKPD / Tugas</h3>
+      <h3 style="margin-bottom:6px;">📤 Kumpulkan Jawaban LKPD / Jobsheet</h3>
       <p id="kumpul-judul-lkpd" style="font-size:13px; font-weight:bold; color:#0284c7; margin-bottom:14px;"></p>
       <input type="hidden" id="kumpul-id-lkpd" />
       <div class="form-group">
@@ -821,6 +745,7 @@
     let semuaDataNilai = [];
     let semuaDataMateri = [];
     let semuaDataTugas = [];
+    let semuaDataAbsensi = [];
 
     let nilaiConfig = { tugas: 3, catatan: 3, ut: 2, up: 2 };
     let nilaiStateSiswa = {};
@@ -853,7 +778,6 @@
       document.getElementById('form-admin').style.display = role === 'admin' ? 'block' : 'none';
     }
 
-    // ================= MANAJEMEN SESI LOGIN (AUTO-RESTORE SAAT F5) =================
     function simpanSesi(extraState = {}) {
       try {
         const existing = JSON.parse(localStorage.getItem(SESSION_KEY) || "{}");
@@ -951,6 +875,23 @@
       muatDataServer();
     }
 
+    async function sinkronkanDriveSekarang() {
+      const btn = document.getElementById('btn-sync-drive');
+      btn.disabled = true;
+      btn.innerText = "⏳ Memindai Drive...";
+      showToast("Menyinkronkan file dari folder Google Drive...");
+      try {
+        const res = await fetch(API_URL, { method: "POST", body: JSON.stringify({ action: "syncDrive" }) });
+        const hasil = await res.json();
+        showToast("✅ " + (hasil.message || "Sinkronisasi selesai!"));
+        await muatDataServer();
+      } catch (e) {
+        alert("Gagal terhubung ke server Apps Script.");
+      }
+      btn.disabled = false;
+      btn.innerText = "🔄 Sinkronkan Drive";
+    }
+
     async function muatDataServer() {
       try {
         const res = await fetch(API_URL);
@@ -961,9 +902,9 @@
         semuaDataNilai = data.nilais || [];
         semuaDataMateri = data.materis || [];
         semuaDataTugas = data.tugasLogs || [];
+        semuaDataAbsensi = data.logs || [];
 
         renderKartuMapel(data.mapels);
-        renderTabelAbsensi(data.logs);
         renderMonitorPKL(semuaDataPKL);
 
         const wsKelas = document.getElementById('ws-kelas-badge').innerText;
@@ -971,8 +912,9 @@
         if (wsMapel) {
           const isPKL = wsMapel.toUpperCase().includes("PKL") || wsMapel.toUpperCase().includes("PRAKTEK KERJA");
           renderDaftarSiswaPerMapel(wsKelas, isPKL);
+          renderTabelAbsensi(semuaDataAbsensi, wsKelas);
           muatStateNilaiMapel(wsKelas, wsMapel, isPKL);
-          renderSemuaKategoriDokumen(wsMapel);
+          renderSemuaKategoriDokumen(wsMapel, wsKelas);
           renderTabelTugasMasuk(wsMapel);
         }
       } catch (e) {
@@ -981,8 +923,8 @@
     }
 
     function cekKecocokanKelas(kelasMapel, kelasSiswa) {
-      const km = kelasMapel.toUpperCase();
-      const ks = kelasSiswa.toUpperCase();
+      const km = (kelasMapel || "").toUpperCase();
+      const ks = (kelasSiswa || "").toUpperCase();
       if (ks.includes("XII")) return km.includes("XII");
       if (ks.includes("XI")) return km.includes("XI") && !km.includes("XII");
       if (ks.includes("X")) return km.includes("X") && !km.includes("XI");
@@ -1083,18 +1025,28 @@
       `).join('');
     }
 
-    function renderTabelAbsensi(logs) {
+    // FILTER MONITORING KEHADIRAN AGAR HANYA MENAMPILKAN KELAS SESUAI MAPEL YANG DIPILIH
+    function renderTabelAbsensi(logs, kelasMapel) {
       const tbody = document.getElementById('tabel-monitoring');
+      const judulAbsen = document.getElementById('judul-log-absen');
+      if (currentRole === "admin" && kelasMapel) {
+        judulAbsen.innerText = `Log Kehadiran Siswa Real-Time (${kelasMapel})`;
+      }
+
       if (!logs || logs.length === 0) {
         tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;">Belum ada catatan kehadiran.</td></tr>';
         return;
       }
+
       let filtered = logs;
       if (currentRole === "siswa") {
         filtered = logs.filter(r => (r[1] || "").toString().trim() === currentUser.nisn);
+      } else if (kelasMapel) {
+        filtered = logs.filter(r => cekKecocokanKelas(kelasMapel, (r[3] || "").toString()));
       }
+
       if (filtered.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;">Belum ada catatan kehadiran Anda.</td></tr>';
+        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;">Belum ada catatan kehadiran untuk ${kelasMapel || "kelas ini"}.</td></tr>`;
         return;
       }
       tbody.innerHTML = "";
@@ -1102,6 +1054,17 @@
         tbody.innerHTML += `<tr>
           <td>${idx + 1}</td><td>${row[0]}</td><td>${row[1]}</td><td><strong>${row[2]}</strong></td><td>${row[3]}</td><td><span class="status-ok">${row[4]}</span></td>
         </tr>`;
+      });
+    }
+
+    // ================= FILTER PENCARIAN DOKUMEN =================
+    function filterKartuDokumen(containerId, kataKunci) {
+      const container = document.getElementById(containerId);
+      if (!container) return;
+      const q = kataKunci.toLowerCase();
+      container.querySelectorAll('.doc-card').forEach(card => {
+        const teks = card.innerText.toLowerCase();
+        card.style.display = teks.includes(q) ? 'block' : 'none';
       });
     }
 
@@ -1191,30 +1154,102 @@
       return match ? `https://www.youtube.com/embed/${match[1]}` : "";
     }
 
-    function renderSemuaKategoriDokumen(namaMapel) {
-      const kategoriList = ["KALDIK", "CP", "ATP", "PROTA_PROSEM", "MODUL_AJAR", "MATERI", "VIDEO", "JOBSHEET", "LKPD"];
+    function renderRingkasanCPDinamis(namaMapel, adaDokumenCP) {
+      const box = document.getElementById('cp-ringkasan-dinamis');
+      if (!box) return;
+      const mLower = (namaMapel || "").toLowerCase();
+
+      if (adaDokumenCP) {
+        box.innerHTML = "";
+        return;
+      }
+
+      if (mLower.includes("dasar-dasar") || mLower.includes("dasar program")) {
+        box.innerHTML = `
+          <div class="akad-card">
+            <span class="badge-sem">FASE E • KELAS X TKJ</span>
+            <h4>Capaian Pembelajaran Dasar-Dasar Program Keahlian TKJ</h4>
+            <p>Pada akhir fase E, peserta didik mampu memahami proses bisnis di bidang teknik jaringan komputer dan telekomunikasi, perkembangan teknologi, profesi dan kewirausahaan, K3LH, media dan jaringan telekomunikasi, serta penggunaan alat ukur jaringan.</p>
+            <p style="margin-top:8px; font-size:12px; color:#64748b;">💡 Tip: Unggah file resmi CP dengan awalan <strong>0001_D_CP_...</strong> di folder Google Drive mapel ini untuk menampilkannya di atas.</p>
+          </div>`;
+      } else if (mLower.includes("konsentrasi keahlian")) {
+        box.innerHTML = `
+          <div class="akad-card"><span class="badge-sem">ELEMEN 1 • FASE F</span><h4>Perencanaan dan Pengalamatan Jaringan</h4><p>Merencanakan topologi dan arsitektur jaringan, pengalamatan IPv4/IPv6, CIDR, VLSM, dan perhitungan subnetting.</p></div>
+          <div class="akad-card"><span class="badge-sem">ELEMEN 2 • FASE F</span><h4>Teknologi Jaringan Kabel dan Nirkabel</h4><p>Instalasi dan perbaikan jaringan kabel UTP, nirkabel indoor/outdoor, layanan VoIP, serta penyambungan dan pengujian Fiber Optic.</p></div>
+          <div class="akad-card"><span class="badge-sem">ELEMEN 3 • FASE F</span><h4>Keamanan Jaringan</h4><p>Kebijakan keamanan jaringan, firewall host & server, server autentikasi, IDS/IPS, serta pengamanan komunikasi data.</p></div>
+          <div class="akad-card"><span class="badge-sem">ELEMEN 4 • FASE F</span><h4>Pemasangan dan Konfigurasi Perangkat Jaringan</h4><p>Konfigurasi Switch/VLAN, Routing Statis & Dinamis, NAT Gateway, Proxy Server, Manajemen Bandwidth (QoS), dan Load Balancing.</p></div>
+          <div class="akad-card"><span class="badge-sem">ELEMEN 5 • FASE F</span><h4>Administrasi Sistem Jaringan</h4><p>Instalasi dan konfigurasi sistem operasi jaringan, Remote, DHCP, DNS, FTP, Web, Mail, Database, Hosting, VPS, VPN, dan Monitoring.</p></div>`;
+      } else {
+        box.innerHTML = `
+          <div class="akad-card">
+            <span class="badge-sem">CAPAIAN PEMBELAJARAN</span>
+            <h4>${namaMapel}</h4>
+            <p>Belum ada dokumen CP yang diunggah untuk mata pelajaran <strong>${namaMapel}</strong>. Silakan unggah file CP ke Google Drive dengan awalan <strong>0001_D_</strong> atau klik tombol <strong>+ Upload File CP</strong> di atas.</p>
+          </div>`;
+      }
+    }
+
+    function renderSemuaKategoriDokumen(namaMapel, kelasMapel) {
+      const kategoriList = ["KALDIK", "CP", "ATP", "PROTA", "MODUL_AJAR", "MATERI", "VIDEO", "JOBSHEET", "LKPD"];
       kategoriList.forEach(kat => {
         const container = document.getElementById(`list-dok-${kat}`);
         if (!container) return;
 
-        // Kaldik, CP, ATP berlaku lintas semua mapel atau khusus mapel ini
-        const items = semuaDataMateri.filter(m => {
-          const katItem = (m[3] || "").toString().trim();
-          const mapelItem = (m[2] || "").toString().trim();
-          if (["KALDIK", "CP", "ATP"].includes(kat)) return katItem === kat;
-          return katItem === kat && mapelItem === namaMapel.trim();
-        });
+        let items = [];
+        if (kat === "KALDIK") {
+          items = semuaDataMateri.filter(m => {
+            const k = (m[3] || "").toString().trim();
+            const mp = (m[2] || "").toString().trim();
+            return k === "KALDIK" && (mp === namaMapel.trim() || mp === "");
+          });
+          if (items.length === 0) {
+            items = semuaDataMateri.filter(m => (m[3] || "").toString().trim() === "KALDIK").slice(0, 1);
+          }
+        } else if (kat === "VIDEO") {
+          // Gabungkan kategori VIDEO + file 001_E di MATERI yang memiliki Link Video
+          items = semuaDataMateri.filter(m => {
+            const k = (m[3] || "").toString().trim();
+            const mp = (m[2] || "").toString().trim();
+            const vUrl = (m[9] || "").toString().trim();
+            return mp === namaMapel.trim() && (k === "VIDEO" || (k === "MATERI" && vUrl !== ""));
+          });
+        } else if (kat === "LKPD") {
+          // Gabungkan LKPD manual + otomatis memunculkan slot kumpul tugas untuk setiap JOBSHEET (001_D)
+          items = semuaDataMateri.filter(m => {
+            const k = (m[3] || "").toString().trim();
+            const mp = (m[2] || "").toString().trim();
+            return mp === namaMapel.trim() && (k === "LKPD" || k === "JOBSHEET");
+          });
+        } else {
+          // CP, ATP, PROTA, MODUL_AJAR, MATERI, JOBSHEET difilter ketat per mapel yang dibuka
+          items = semuaDataMateri.filter(m => {
+            const k = (m[3] || "").toString().trim();
+            const mp = (m[2] || "").toString().trim();
+            if (kat === "MATERI") {
+              // Jangan tampilkan file 001_E khusus link video di tab Materi jika tidak punya file materi fisik
+              const judulUp = (m[4] || "").toString().toUpperCase();
+              const isLinkOnlyVideo = /^0\d{2}\s*E/i.test(judulUp) && (m[9] || "").toString().trim() !== "";
+              return k === "MATERI" && mp === namaMapel.trim() && !isLinkOnlyVideo;
+            }
+            return k === kat && mp === namaMapel.trim();
+          });
+        }
+
+        if (kat === "CP") {
+          renderRingkasanCPDinamis(namaMapel, items.length > 0);
+        }
 
         if (items.length === 0) {
-          if (["PROTA_PROSEM", "MODUL_AJAR", "MATERI", "VIDEO", "JOBSHEET", "LKPD"].includes(kat)) {
-            container.innerHTML = `<div style="background:#f8fafc; border:1px dashed #cbd5e1; border-radius:8px; padding:18px; text-align:center; color:#64748b; font-size:13px;">Belum ada file/konten pada bagian ini.</div>`;
+          if (["ATP", "PROTA", "MODUL_AJAR", "MATERI", "VIDEO", "JOBSHEET", "LKPD"].includes(kat)) {
+            container.innerHTML = `<div style="background:#f8fafc; border:1px dashed #cbd5e1; border-radius:8px; padding:18px; text-align:center; color:#64748b; font-size:13px;">Belum ada dokumen/konten untuk mata pelajaran <strong>${namaMapel}</strong> pada bagian ini.</div>`;
           } else {
             container.innerHTML = "";
           }
           return;
         }
 
-        container.innerHTML = items.slice().reverse().map(item => {
+        // Tampilkan urut kronologis (Unit 01 di atas -> Unit 11 di bawah)
+        container.innerHTML = items.map(item => {
           const idDok = item[0];
           const waktu = item[1];
           const judul = item[4];
@@ -1229,6 +1264,8 @@
             const embedUrl = ubahKeEmbedYouTube(linkVideo);
             if (embedUrl) {
               extraHtml += `<iframe class="video-frame" src="${embedUrl}" allowfullscreen></iframe>`;
+            } else {
+              extraHtml += `<div style="margin-bottom:10px;"><a href="${linkVideo}" target="_blank" class="btn-sm btn-indigo">▶️ Tonton Video di YouTube</a></div>`;
             }
           }
           if (kat === "JOBSHEET" && desc) {
@@ -1242,21 +1279,26 @@
           }
 
           let actionBtns = "";
-          if (linkDownload) {
+          if (linkDownload && kat !== "VIDEO") {
             actionBtns += `<a href="${linkDownload}" target="_blank" class="btn-sm btn-emerald">📥 Download File Asli (${namaFile || "Dokumen"})</a>`;
           }
-          if (linkView) {
+          if (linkView && kat !== "VIDEO") {
             actionBtns += `<a href="${linkView}" target="_blank" class="btn-sm btn-sky">👁️ Pratinjau Drive</a>`;
           }
-          if (kat === "LKPD" && currentRole === "siswa") {
-            const sudahKumpul = semuaDataTugas.find(t => (t[2] || "").toString() === idDok && (t[4] || "").toString().trim() === currentUser.nisn);
-            if (sudahKumpul) {
-              actionBtns += `<span class="status-ok" style="padding:7px 12px; font-size:12.5px;">✅ Sudah Mengumpulkan (${sudahKumpul[0]})</span>`;
+          if (kat === "LKPD") {
+            if (currentRole === "siswa") {
+              const sudahKumpul = semuaDataTugas.find(t => (t[2] || "").toString() === idDok && (t[4] || "").toString().trim() === currentUser.nisn);
+              if (sudahKumpul) {
+                actionBtns += `<span class="status-ok" style="padding:7px 12px; font-size:12.5px;">✅ Sudah Mengumpulkan (${sudahKumpul[0]})</span>`;
+              } else {
+                actionBtns += `<button class="btn-sm btn-indigo" onclick="bukaModalKumpul('${idDok}', '${judul.replace(/'/g, "\\'")}')">📤 Upload Jawaban Tugas</button>`;
+              }
             } else {
-              actionBtns += `<button class="btn-sm btn-indigo" onclick="bukaModalKumpul('${idDok}', '${judul.replace(/'/g, "\\'")}')">📤 Upload Jawaban Tugas</button>`;
+              const jmlKumpul = semuaDataTugas.filter(t => (t[2] || "").toString() === idDok).length;
+              actionBtns += `<span class="status-ok" style="padding:6px 10px;">📁 Folder Tugas Unit: ${jmlKumpul} siswa mengumpulkan</span>`;
             }
           }
-          if (currentRole === "admin") {
+          if (currentRole === "admin" && kat !== "LKPD") {
             actionBtns += `<button class="btn-sm btn-danger" onclick="hapusDokumen('${idDok}')">🗑️ Hapus</button>`;
           }
 
@@ -1278,7 +1320,7 @@
     // ================= PENGUMPULAN TUGAS SISWA & PANTAUAN GURU =================
     function bukaModalKumpul(idLKPD, judulLKPD) {
       document.getElementById('kumpul-id-lkpd').value = idLKPD;
-      document.getElementById('kumpul-judul-lkpd').innerText = "Tugas: " + judulLKPD;
+      document.getElementById('kumpul-judul-lkpd').innerText = "Unit Tugas: " + judulLKPD;
       document.getElementById('kumpul-file-input').value = "";
       document.getElementById('kumpul-catatan').value = "";
       document.getElementById('modal-kumpul-siswa').style.display = "flex";
@@ -1290,7 +1332,7 @@
 
     function prosesKumpulTugasSiswa() {
       const idLKPD = document.getElementById('kumpul-id-lkpd').value;
-      const judulLKPD = document.getElementById('kumpul-judul-lkpd').innerText.replace("Tugas: ", "");
+      const judulLKPD = document.getElementById('kumpul-judul-lkpd').innerText.replace("Unit Tugas: ", "");
       const catatan = document.getElementById('kumpul-catatan').value.trim();
       const fileInput = document.getElementById('kumpul-file-input');
       const namaMapel = document.getElementById('ws-mapel-title').innerText;
@@ -1326,7 +1368,7 @@
           });
           const hasil = await res.json();
           if (hasil.status === "success") {
-            showToast("✅ Tugas berhasil dikumpulkan ke Google Drive guru!");
+            showToast("✅ Tugas berhasil dikumpulkan ke folder unit di Google Drive!");
             tutupModalKumpul();
             muatDataServer();
           } else {
@@ -1667,8 +1709,9 @@
 
       const isPKL = namaMapel.toUpperCase().includes("PKL") || namaMapel.toUpperCase().includes("PRAKTEK KERJA");
       renderDaftarSiswaPerMapel(kelas, isPKL);
+      renderTabelAbsensi(semuaDataAbsensi, kelas);
       muatStateNilaiMapel(kelas, namaMapel, isPKL);
-      renderSemuaKategoriDokumen(namaMapel);
+      renderSemuaKategoriDokumen(namaMapel, kelas);
       renderTabelTugasMasuk(namaMapel);
 
       if (isPKL) {
