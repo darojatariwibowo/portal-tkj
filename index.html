@@ -335,34 +335,9 @@
               </div>
               <div id="list-dok-KALDIK"></div>
 
-              <div class="stat-grid">
-                <div class="stat-card"><span>Semester Ganjil 2026</span><h3 style="color:#0284c7;">113 Hari</h3><p style="font-size:11px; color:#64748b;">23 Pekan Efektif (Jul – Des 2026)</p></div>
-                <div class="stat-card"><span>Semester Genap 2027</span><h3 style="color:#059669;">100 Hari</h3><p style="font-size:11px; color:#64748b;">21 Pekan Efektif (Jan – Jun 2027)</p></div>
-                <div class="stat-card"><span>SAS Ganjil & Rapor</span><h3 style="font-size:16px; color:#4f46e5; margin-top:8px;">30 Nov – 11 Des</h3><p style="font-size:11px; color:#64748b;">Pembagian Rapor: 18 Des 2026</p></div>
-                <div class="stat-card"><span>PSAT Genap & Rapor</span><h3 style="font-size:16px; color:#d97706; margin-top:8px;">31 Mei – 11 Jun</h3><p style="font-size:11px; color:#64748b;">Pembagian Rapor: 18 Jun 2027</p></div>
-              </div>
-
-              <div class="akad-card">
-                <h4>📅 Agenda Akademik & Evaluasi SMK Provinsi Kep. Bangka Belitung (TA 2026/2027)</h4>
-                <table class="std-table">
-                  <thead><tr><th>Bulan</th><th>Hari Efektif</th><th>Agenda Penting & Hari Libur</th></tr></thead>
-                  <tbody>
-                    <tr><td><strong>Juli 2026</strong></td><td>15 Hari</td><td>Awal Tahun Ajaran Baru & Masa Pengenalan Lingkungan Sekolah (MPLS).</td></tr>
-                    <tr><td><strong>Agustus 2026</strong></td><td>19 Hari</td><td>17 Ags: Hari Kemerdekaan RI • 25 Ags: Maulid Nabi Muhammad SAW.</td></tr>
-                    <tr><td><strong>September 2026</strong></td><td>22 Hari</td><td>KBM Efektif Penuh (4 Pekan) + Kegiatan Ekstrakurikuler Sabtu.</td></tr>
-                    <tr><td><strong>Oktober 2026</strong></td><td>22 Hari</td><td>26 – 30 Okt: Pelaksanaan Tes Kemampuan Akademik (TKA).</td></tr>
-                    <tr><td><strong>November 2026</strong></td><td>21 Hari</td><td>2 – 5 Nov: Lanjutan TKA • 30 Nov: Mulai Sumatif Akhir Semester (SAS).</td></tr>
-                    <tr><td><strong>Desember 2026</strong></td><td>14 Hari</td><td>1–11 Des: SAS Ganjil • 18 Des: Pembagian Rapor • 21–31 Des: Libur Semester 1.</td></tr>
-                    <tr><td><strong>Januari 2027</strong></td><td>19 Hari</td><td>1 Jan: Tahun Baru Masehi • 4 Jan: Awal Semester Genap • 5 Jan: Isra Miraj.</td></tr>
-                    <tr><td><strong>Februari 2027</strong></td><td>17 Hari</td><td>6 Feb: Tahun Baru Imlek • 8–10 Feb: Kegiatan Permulaan Puasa (KPP).</td></tr>
-                    <tr><td><strong>Maret 2027</strong></td><td>11 Hari</td><td>8 Mar: Hari Raya Nyepi • 10–11 Mar: Idul Fitri 1448 H • Libur Sekitar Hari Raya (LHR).</td></tr>
-                    <tr><td><strong>April 2027</strong></td><td>22 Hari</td><td>Pelaksanaan Penilaian Sumatif Akhir Jenjang (PSAJ) Kelas XII SMK.</td></tr>
-                    <tr><td><strong>Mei 2027</strong></td><td>18 Hari</td><td>1 Mei: Hari Buruh • 6 Mei: Kenaikan Isa Almasih • 17 Mei: Idul Adha • 20 Mei: Waisak • 31 Mei: Mulai PSAT.</td></tr>
-                    <tr><td><strong>Juni 2027</strong></td><td>13 Hari</td><td>1–11 Jun: PSAT Genap • 18 Jun: Pembagian Rapor • 21 Jun: Mulai Libur Semester 2.</td></tr>
-                  </tbody>
-                </table>
-              </div>
-            </div>
+             <div id="kaldik-dinamis-container">
+                <p style="color:#64748b; font-size:13px;">Memuat ringkasan kalender akademik...</p>
+              </div> 
 
             <!-- SUB 2: CAPAIAN PEMBELAJARAN (DINAMIS PER MAPEL) -->
             <div id="sub-cp" class="akad-sub" style="display:none;">
@@ -906,7 +881,8 @@
 
         renderKartuMapel(data.mapels);
         renderMonitorPKL(semuaDataPKL);
-
+        renderKaldikDinamis(data);
+        
         const wsKelas = document.getElementById('ws-kelas-badge').innerText;
         const wsMapel = document.getElementById('ws-mapel-title').innerText;
         if (wsMapel) {
@@ -1153,7 +1129,50 @@
       const match = url.match(regExp);
       return match ? `https://www.youtube.com/embed/${match[1]}` : "";
     }
+function renderKaldikDinamis(data) {
+      const box = document.getElementById('kaldik-dinamis-container');
+      if (!box) return;
 
+      const ta = data.tahunAjaran || "TA 2026/2027";
+      const stats = data.kaldikStat || [];
+      const agendas = data.kaldikAgenda || [];
+
+      const judulAkad = document.querySelector('#panel-akademik h2');
+      if (judulAkad) judulAkad.innerText = `📂 Kurikulum & Administrasi Akademik (${ta})`;
+
+      if (stats.length === 0 && agendas.length === 0) {
+        box.innerHTML = "";
+        return;
+      }
+
+      const warnaStat = ["#0284c7", "#059669", "#4f46e5", "#d97706"];
+      const statHtml = stats.map((s, i) => `
+        <div class="stat-card">
+          <span>${s[0] || ""}</span>
+          <h3 style="color:${warnaStat[i % 4]}; font-size:${String(s[1]).length > 10 ? '16px; margin-top:8px;' : '24px;'}">${s[1] || ""}</h3>
+          <p style="font-size:11px; color:#64748b;">${s[2] || ""}</p>
+        </div>
+      `).join('');
+
+      const rowsHtml = agendas.filter(r => r[0]).map(r => `
+        <tr>
+          <td><strong>${r[0]}</strong></td>
+          <td>${r[1]}</td>
+          <td>${r[2]}</td>
+        </tr>
+      `).join('');
+
+      box.innerHTML = `
+        <div class="stat-grid">${statHtml}</div>
+        <div class="akad-card">
+          <h4>📅 Agenda Akademik & Evaluasi SMK Provinsi Kep. Bangka Belitung (${ta})</h4>
+          <table class="std-table">
+            <thead><tr><th>Bulan</th><th>Hari Efektif</th><th>Agenda Penting & Hari Libur</th></tr></thead>
+            <tbody>${rowsHtml}</tbody>
+          </table>
+        </div>
+      `;
+    }
     function renderRingkasanCPDinamis(namaMapel, adaDokumenCP) {
       const box = document.getElementById('cp-ringkasan-dinamis');
       if (!box) return;
