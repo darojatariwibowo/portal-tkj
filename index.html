@@ -612,17 +612,29 @@
             </p>
 
             <div class="nilai-toolbar">
-              <div class="nilai-btn-group admin-only-el">
-                <button class="btn-sm btn-emerald" onclick="tambahKolomNilai('tugas')">+ Tugas</button>
-                <button class="btn-sm btn-emerald" onclick="tambahKolomNilai('catatan')">+ Catatan</button>
-                <button class="btn-sm btn-indigo" onclick="tambahKolomNilai('ut')">+ UH Teori</button>
-                <button class="btn-sm btn-indigo" onclick="tambahKolomNilai('up')">+ UH Praktek</button>
-              </div>
-              <div class="nilai-btn-group">
-                <button class="btn-sm btn-amber" onclick="exportNilaiCSV()">📥 Download Nilai (Excel/CSV)</button>
-                <button class="btn-sm btn-sky admin-only-el" id="btn-simpan-nilai" onclick="simpanNilaiKeServer()">💾 Simpan ke Google Sheets</button>
-              </div>
+            <div style="display:flex; align-items:center; gap:8px; background:#eff6ff; border:1px solid #bfdbfe; padding:5px 10px; border-radius:8px;">
+              <span style="font-weight:700; color:#1e3a8a; font-size:0.85rem;">📅 Semester:</span>
+              <select id="pilih-semester-nilai" onchange="gantiSemesterNilai()" style="padding:4px 8px; border-radius:6px; border:1px solid #93c5fd; font-weight:700; color:#1d4ed8; background:#fff; cursor:pointer;">
+                <option value="Semester 1">Semester 1 (Ganjil)</option>
+                <option value="Semester 2">Semester 2 (Genap)</option>
+              </select>
             </div>
+            <div class="nilai-btn-group admin-only-el" id="toolbar-nilai-kbm">
+              <button class="btn-sm btn-emerald" onclick="tambahKolomNilai('tugas')">+ Tugas</button>
+              <button class="btn-sm btn-emerald" onclick="tambahKolomNilai('catatan')">+ Catatan</button>
+              <button class="btn-sm btn-indigo" onclick="tambahKolomNilai('ut')">+ UH Teori</button>
+              <button class="btn-sm btn-indigo" onclick="tambahKolomNilai('up')">+ UH Praktek</button>
+            </div>
+            <div class="nilai-btn-group" id="toolbar-nilai-pkl" style="display:none;">
+              <span style="background:#fef3c7; color:#92400e; border:1px solid #fcd34d; padding:5px 10px; border-radius:6px; font-size:0.8rem; font-weight:700;">
+                🏭 Format Penilaian PKL Kurikulum Merdeka: 70% DUDIKA (4 TP) + 30% Sekolah
+              </span>
+            </div>
+            <div class="nilai-btn-group">
+              <button class="btn-sm btn-amber" onclick="exportNilaiCSV()">📥 Download Nilai (Excel/CSV)</button>
+              <button class="btn-sm btn-sky admin-only-el" id="btn-simpan-nilai" onclick="simpanNilaiKeServer()">💾 Simpan ke Google Sheets</button>
+            </div>
+          </div>
 
             <div class="table-scroll">
               <table class="nilai-table" id="tabel-nilai-dinamis">
@@ -1482,12 +1494,41 @@ function renderKaldikDinamis(data) {
       `).join('');
     }
 
-    // ================= BUKU NILAI DINAMIS =================
+// ---------------- BUKU NILAI DINAMIS & PKL KURIKULUM MERDEKA ----------------
+    let semesterAktifNilai = "Semester 1";
+
+    function dapatkanKunciMapelSemester(namaMapel) {
+      return `${namaMapel.trim()} [${semesterAktifNilai}]`;
+    }
+
+    function gantiSemesterNilai() {
+      const sel = document.getElementById('pilih-semester-nilai');
+      if (sel) semesterAktifNilai = sel.value;
+      const kelasMapel = document.getElementById('ws-kelas-badge').innerText;
+      const namaMapel = document.getElementById('ws-mapel-title').innerText;
+      const isPKL = namaMapel.toUpperCase().includes("PKL") || namaMapel.toUpperCase().includes("PRAKTEK KERJA");
+      muatStateNilaiMapel(kelasMapel, namaMapel, isPKL);
+    }
+
     function muatStateNilaiMapel(kelasMapel, namaMapel, isPKL) {
       nilaiConfig = { tugas: 3, catatan: 3, ut: 2, up: 2 };
       nilaiStateSiswa = {};
 
-      const barisTersimpan = semuaDataNilai.filter(r => (r[0] || "").toString().trim() === namaMapel.trim());
+      // Atur tampilan toolbar KBM vs PKL
+      const tbKbm = document.getElementById('toolbar-nilai-kbm');
+      const tbPkl = document.getElementById('toolbar-nilai-pkl');
+      if (tbKbm && tbPkl) {
+        tbKbm.style.display = isPKL ? "none" : "flex";
+        tbPkl.style.display = isPKL ? "flex" : "none";
+      }
+
+      const kunciTarget = dapatkanKunciMapelSemester(namaMapel);
+      // Kompatibilitas mundur: jika Semester 1 belum ada tag [Semester 1], cek juga nama mapel polos lama
+      let barisTersimpan = semuaDataNilai.filter(r => (r[0] || "").toString().trim() === kunciTarget);
+      if (barisTersimpan.length === 0 && semesterAktifNilai === "Semester 1") {
+        barisTersimpan = semuaDataNilai.filter(r => (r[0] || "").toString().trim() === namaMapel.trim());
+      }
+
       barisTersimpan.forEach(r => {
         const nisn = (r[2] || "").toString().trim();
         try {
@@ -1498,7 +1539,14 @@ function renderKaldikDinamis(data) {
             catatan: det.catatan || [],
             ut: det.ut || [],
             up: det.up || [],
-            ujian: det.ujian !== undefined ? det.ujian : ""
+            ujian: det.ujian !== undefined ? det.ujian : "",
+            // Komponen khusus PKL (Pedoman Kurikulum Merdeka)
+            pkl_tp1: det.pkl_tp1 !== undefined ? det.pkl_tp1 : "", // Soft Skills & Budaya Kerja
+            pkl_tp2: det.pkl_tp2 !== undefined ? det.pkl_tp2 : "", // Norma, POS & K3LH
+            pkl_tp3: det.pkl_tp3 !== undefined ? det.pkl_tp3 : "", // Kompetensi Teknis (Hard Skills)
+            pkl_tp4: det.pkl_tp4 !== undefined ? det.pkl_tp4 : "", // Kemandirian Wirausaha
+            pkl_jurnal: det.pkl_jurnal !== undefined ? det.pkl_jurnal : "", // Jurnal & Monitoring Sekolah
+            pkl_sidang: det.pkl_sidang !== undefined ? det.pkl_sidang : ""  // Laporan & Sidang PKL
           };
           if (det.tugas && det.tugas.length > nilaiConfig.tugas) nilaiConfig.tugas = det.tugas.length;
           if (det.catatan && det.catatan.length > nilaiConfig.catatan) nilaiConfig.catatan = det.catatan.length;
@@ -1566,18 +1614,56 @@ function renderKaldikDinamis(data) {
       const nUjian10 = uVal * 0.10;
 
       const nRapor = nHadir40 + nTugas30 + nUH20 + nUjian10;
-
       return { nk, nHadir40, ntCT, nTugas30, avgUT, ntt, avgUP, ntp, ntu, nUH20, nUjian10, nRapor };
+    }
+
+    function hitungNilaiPKL(st) {
+      const tpArr = [st.pkl_tp1, st.pkl_tp2, st.pkl_tp3, st.pkl_tp4];
+      let sumD = 0, cntD = 0;
+      tpArr.forEach(v => {
+        if (v !== "" && v !== null && v !== undefined && !isNaN(v)) { sumD += Number(v); cntD++; }
+      });
+      const avgDudika = cntD > 0 ? sumD / cntD : 0;
+      const bobotDudika70 = avgDudika * 0.70;
+
+      const sekArr = [st.pkl_jurnal, st.pkl_sidang];
+      let sumS = 0, cntS = 0;
+      sekArr.forEach(v => {
+        if (v !== "" && v !== null && v !== undefined && !isNaN(v)) { sumS += Number(v); cntS++; }
+      });
+      const avgSekolah = cntS > 0 ? sumS / cntS : 0;
+      const bobotSekolah30 = avgSekolah * 0.30;
+
+      const naPKL = bobotDudika70 + bobotSekolah30;
+      let predikat = "Kurang";
+      if (naPKL >= 86) predikat = "Sangat Baik";
+      else if (naPKL >= 75) predikat = "Baik";
+      else if (naPKL >= 60) predikat = "Cukup";
+
+      return { avgDudika, bobotDudika70, avgSekolah, bobotSekolah30, naPKL, predikat };
     }
 
     function updateSelNilai(nisn, field, idx, val) {
       if (!nilaiStateSiswa[nisn]) {
-        nilaiStateSiswa[nisn] = { alpa: 0, tugas: [], catatan: [], ut: [], up: [], ujian: "" };
+        nilaiStateSiswa[nisn] = { alpa: 0, tugas: [], catatan: [], ut: [], up: [], ujian: "", pkl_tp1: "", pkl_tp2: "", pkl_tp3: "", pkl_tp4: "", pkl_jurnal: "", pkl_sidang: "" };
       }
       const cleanVal = val === "" ? "" : Number(val);
       if (field === "alpa") nilaiStateSiswa[nisn].alpa = cleanVal === "" ? 0 : cleanVal;
-      else if (field === "ujian") nilaiStateSiswa[nisn].ujian = cleanVal;
+      else if (field === "ujian" || field.startsWith("pkl_")) nilaiStateSiswa[nisn][field] = cleanVal;
       else nilaiStateSiswa[nisn][field][idx] = cleanVal;
+
+      if (field.startsWith("pkl_")) {
+        const p = hitungNilaiPKL(nilaiStateSiswa[nisn]);
+        document.getElementById(`pkl-avgd-${nisn}`).innerText = p.avgDudika.toFixed(1);
+        document.getElementById(`pkl-d70-${nisn}`).innerText = p.bobotDudika70.toFixed(1);
+        document.getElementById(`pkl-avgs-${nisn}`).innerText = p.avgSekolah.toFixed(1);
+        document.getElementById(`pkl-s30-${nisn}`).innerText = p.bobotSekolah30.toFixed(1);
+        const elNaPkl = document.getElementById(`pkl-na-${nisn}`);
+        elNaPkl.innerText = p.naPKL.toFixed(1);
+        elNaPkl.className = p.naPKL >= 75 ? "nilai-final" : "nilai-remedi";
+        document.getElementById(`pkl-pred-${nisn}`).innerText = p.predikat;
+        return;
+      }
 
       const h = hitungNilaiBaris(nilaiStateSiswa[nisn]);
       document.getElementById(`nk-${nisn}`).innerText = h.nk.toFixed(0);
@@ -1597,7 +1683,7 @@ function renderKaldikDinamis(data) {
       const kelasMapel = document.getElementById('ws-kelas-badge').innerText;
       const namaMapel = document.getElementById('ws-mapel-title').innerText;
       const isPKL = namaMapel.toUpperCase().includes("PKL") || namaMapel.toUpperCase().includes("PRAKTEK KERJA");
-      
+
       let daftarSiswa = dapatkanSiswaMapelIni(kelasMapel, isPKL);
       if (currentRole === "siswa") {
         daftarSiswa = daftarSiswa.filter(s => (s[0] || "").toString().trim() === currentUser.nisn);
@@ -1606,7 +1692,69 @@ function renderKaldikDinamis(data) {
       const thead = document.getElementById('thead-nilai');
       const tbody = document.getElementById('tbody-nilai');
       const isAdmin = currentRole === "admin";
+      const disAttr = isAdmin ? "" : "disabled";
 
+      // MODE 1: BUKU NILAI KHUSUS PKL (KURIKULUM MERDEKA KEMENDIKBUD)
+      if (isPKL) {
+        thead.innerHTML = `
+          <tr>
+            <th rowspan="2">No</th>
+            <th rowspan="2" style="min-width:170px;">Nama Siswa</th>
+            <th colspan="6" class="grp-tugas">Penilaian Pembimbing Industri / DUDIKA (Bobot 70%)</th>
+            <th colspan="4" class="grp-uh">Penilaian Pembimbing Sekolah (Bobot 30%)</th>
+            <th rowspan="2" class="grp-rapor">Nilai<br>Akhir PKL</th>
+            <th rowspan="2" class="grp-hadir">Predikat</th>
+          </tr>
+          <tr>
+            <th class="grp-tugas" title="Soft Skills & Budaya Kerja">TP1<br><small>SoftSkill</small></th>
+            <th class="grp-tugas" title="Norma, POS & K3LH">TP2<br><small>K3LH</small></th>
+            <th class="grp-tugas" title="Kompetensi Teknis TKJ">TP3<br><small>Teknis</small></th>
+            <th class="grp-tugas" title="Kemandirian Wirausaha">TP4<br><small>Wirausaha</small></th>
+            <th class="grp-tugas">Rata</th>
+            <th class="grp-tugas">70%</th>
+            <th class="grp-uh" title="Jurnal Harian & Monitoring">Jurnal &<br>Monit.</th>
+            <th class="grp-uh" title="Laporan & Presentasi/Sidang">Laporan &<br>Sidang</th>
+            <th class="grp-uh">Rata</th>
+            <th class="grp-uh">30%</th>
+          </tr>
+        `;
+
+        if (daftarSiswa.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="14" style="text-align:center; padding:16px;">Belum ada data peserta PKL pada kelas ini.</td></tr>`;
+          return;
+        }
+
+        tbody.innerHTML = daftarSiswa.map((s, idx) => {
+          const nisn = (s[0] || "").toString().trim();
+          const nama = (s[1] || "").toString().trim();
+          if (!nilaiStateSiswa[nisn]) {
+            nilaiStateSiswa[nisn] = { alpa: 0, tugas: [], catatan: [], ut: [], up: [], ujian: "", pkl_tp1: "", pkl_tp2: "", pkl_tp3: "", pkl_tp4: "", pkl_jurnal: "", pkl_sidang: "" };
+          }
+          const st = nilaiStateSiswa[nisn];
+          const p = hitungNilaiPKL(st);
+          const naCls = p.naPKL >= 75 ? "nilai-final" : "nilai-remedi";
+
+          return `<tr>
+            <td>${idx + 1}</td>
+            <td class="nama-col">${nama}</td>
+            <td><input type="number" min="0" max="100" class="nilai-input" ${disAttr} value="${st.pkl_tp1}" oninput="updateSelNilai('${nisn}','pkl_tp1',0,this.value)" /></td>
+            <td><input type="number" min="0" max="100" class="nilai-input" ${disAttr} value="${st.pkl_tp2}" oninput="updateSelNilai('${nisn}','pkl_tp2',0,this.value)" /></td>
+            <td><input type="number" min="0" max="100" class="nilai-input" ${disAttr} value="${st.pkl_tp3}" oninput="updateSelNilai('${nisn}','pkl_tp3',0,this.value)" /></td>
+            <td><input type="number" min="0" max="100" class="nilai-input" ${disAttr} value="${st.pkl_tp4}" oninput="updateSelNilai('${nisn}','pkl_tp4',0,this.value)" /></td>
+            <td class="nilai-calc" id="pkl-avgd-${nisn}">${p.avgDudika.toFixed(1)}</td>
+            <td class="nilai-calc" id="pkl-d70-${nisn}">${p.bobotDudika70.toFixed(1)}</td>
+            <td><input type="number" min="0" max="100" class="nilai-input" ${disAttr} value="${st.pkl_jurnal}" oninput="updateSelNilai('${nisn}','pkl_jurnal',0,this.value)" /></td>
+            <td><input type="number" min="0" max="100" class="nilai-input" ${disAttr} value="${st.pkl_sidang}" oninput="updateSelNilai('${nisn}','pkl_sidang',0,this.value)" /></td>
+            <td class="nilai-calc" id="pkl-avgs-${nisn}">${p.avgSekolah.toFixed(1)}</td>
+            <td class="nilai-calc" id="pkl-s30-${nisn}">${p.bobotSekolah30.toFixed(1)}</td>
+            <td class="${naCls}" id="pkl-na-${nisn}">${p.naPKL.toFixed(1)}</td>
+            <td class="nilai-calc" id="pkl-pred-${nisn}" style="font-size:0.75rem;">${p.predikat}</td>
+          </tr>`;
+        }).join('');
+        return;
+      }
+
+      // MODE 2: BUKU NILAI KBM REGULER (SEMESTER 1 / SEMESTER 2)
       const colSpanTugas = nilaiConfig.tugas + nilaiConfig.catatan + 2;
       const colSpanUH = nilaiConfig.ut + nilaiConfig.up + 2;
 
@@ -1651,7 +1799,6 @@ function renderKaldikDinamis(data) {
         return;
       }
 
-      const disAttr = isAdmin ? "" : "disabled";
       tbody.innerHTML = daftarSiswa.map((s, idx) => {
         const nisn = (s[0] || "").toString().trim();
         const nama = (s[1] || "").toString().trim();
@@ -1705,14 +1852,29 @@ function renderKaldikDinamis(data) {
       const namaMapel = document.getElementById('ws-mapel-title').innerText;
       const isPKL = namaMapel.toUpperCase().includes("PKL") || namaMapel.toUpperCase().includes("PRAKTEK KERJA");
       const daftarSiswa = dapatkanSiswaMapelIni(kelasMapel, isPKL);
+      const kunciTarget = dapatkanKunciMapelSemester(namaMapel);
 
       const rowsPayload = daftarSiswa.map(s => {
         const nisn = (s[0] || "").toString().trim();
         const nama = (s[1] || "").toString().trim();
         const kls = (s[2] || "").toString().trim();
-        const st = nilaiStateSiswa[nisn] || { alpa: 0, tugas: [], catatan: [], ut: [], up: [], ujian: "" };
-        const h = hitungNilaiBaris(st);
+        const st = nilaiStateSiswa[nisn] || { alpa: 0, tugas: [], catatan: [], ut: [], up: [], ujian: "", pkl_tp1: "", pkl_tp2: "", pkl_tp3: "", pkl_tp4: "", pkl_jurnal: "", pkl_sidang: "" };
 
+        if (isPKL) {
+          const p = hitungNilaiPKL(st);
+          return {
+            nisn, nama, kelas: kls,
+            alpa: 0,
+            nHadir: 0,
+            nTugas: Number(p.bobotDudika70.toFixed(2)),
+            nUH: Number(p.bobotSekolah30.toFixed(2)),
+            nUjian: 0,
+            nRapor: Number(p.naPKL.toFixed(2)),
+            detail: st
+          };
+        }
+
+        const h = hitungNilaiBaris(st);
         return {
           nisn, nama, kelas: kls,
           alpa: st.alpa || 0,
@@ -1731,11 +1893,11 @@ function renderKaldikDinamis(data) {
       try {
         const res = await fetch(API_URL, {
           method: "POST",
-          body: JSON.stringify({ action: "simpanNilaiMapel", mapel: namaMapel, rows: rowsPayload })
+          body: JSON.stringify({ action: "simpanNilaiMapel", mapel: kunciTarget, rows: rowsPayload })
         });
         const hasil = await res.json();
         if (hasil.status === "success") {
-          showToast("✅ Rekap nilai berhasil disimpan ke Google Sheets!");
+          showToast(`✅ Rekap nilai ${semesterAktifNilai} berhasil disimpan!`);
           muatDataServer();
         } else {
           alert("Gagal menyimpan nilai: " + hasil.message);
@@ -1756,20 +1918,38 @@ function renderKaldikDinamis(data) {
         daftarSiswa = daftarSiswa.filter(s => (s[0] || "").toString().trim() === currentUser.nisn);
       }
 
-      let csv = "No,NISN,Nama Siswa,Kelas,Alpa,Nilai Hadir (40%),Nilai Tugas & Catatan (30%),Nilai UH (20%),Nilai Ujian (10%),Nilai Rapor Akhir\n";
+      if (isPKL) {
+        let csv = `No,NISN,Nama Siswa,Kelas,Semester,TP1 SoftSkills,TP2 K3LH,TP3 Teknis TKJ,TP4 Wirausaha,Rata DUDIKA,Bobot DUDIKA (70%),Jurnal & Monitoring,Laporan & Sidang,Rata Sekolah,Bobot Sekolah (30%),Nilai Akhir PKL,Predikat\n`;
+        daftarSiswa.forEach((s, idx) => {
+          const nisn = (s[0] || "").toString().trim();
+          const nama = (s[1] || "").toString().trim();
+          const kls = (s[2] || "").toString().trim();
+          const st = nilaiStateSiswa[nisn] || {};
+          const p = hitungNilaiPKL(st);
+          csv += `${idx + 1},"${nisn}","${nama}","${kls}","${semesterAktifNilai}",${st.pkl_tp1 || 0},${st.pkl_tp2 || 0},${st.pkl_tp3 || 0},${st.pkl_tp4 || 0},${p.avgDudika.toFixed(2)},${p.bobotDudika70.toFixed(2)},${st.pkl_jurnal || 0},${st.pkl_sidang || 0},${p.avgSekolah.toFixed(2)},${p.bobotSekolah30.toFixed(2)},${p.naPKL.toFixed(2)},"${p.predikat}"\n`;
+        });
+        const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+        const link = document.createElement("a");
+        link.href = URL.createObjectURL(blob);
+        link.download = `Rekap_Nilai_PKL_${semesterAktifNilai.replace(/\s+/g, "_")}.csv`;
+        link.click();
+        return;
+      }
+
+      let csv = "No,NISN,Nama Siswa,Kelas,Semester,Alpa,Nilai Hadir (40%),Nilai Tugas & Catatan (30%),Nilai UH (20%),Nilai Ujian (10%),Nilai Rapor Akhir\n";
       daftarSiswa.forEach((s, idx) => {
         const nisn = (s[0] || "").toString().trim();
         const nama = (s[1] || "").toString().trim();
         const kls = (s[2] || "").toString().trim();
         const st = nilaiStateSiswa[nisn] || { alpa: 0, tugas: [], catatan: [], ut: [], up: [], ujian: "" };
         const h = hitungNilaiBaris(st);
-        csv += `${idx + 1},"${nisn}","${nama}","${kls}",${st.alpa || 0},${h.nHadir40.toFixed(2)},${h.nTugas30.toFixed(2)},${h.nUH20.toFixed(2)},${h.nUjian10.toFixed(2)},${h.nRapor.toFixed(2)}\n`;
+        csv += `${idx + 1},"${nisn}","${nama}","${kls}","${semesterAktifNilai}",${st.alpa || 0},${h.nHadir40.toFixed(2)},${h.nTugas30.toFixed(2)},${h.nUH20.toFixed(2)},${h.nUjian10.toFixed(2)},${h.nRapor.toFixed(2)}\n`;
       });
 
       const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
       const link = document.createElement("a");
       link.href = URL.createObjectURL(blob);
-      link.download = `Rekap_Nilai_${namaMapel.replace(/[^a-zA-Z0-9]/g, "_")}.csv`;
+      link.download = `Rekap_Nilai_${namaMapel.replace(/[^a-zA-Z0-9]/g, "_")}_${semesterAktifNilai.replace(/\s+/g, "_")}.csv`;
       link.click();
     }
 
