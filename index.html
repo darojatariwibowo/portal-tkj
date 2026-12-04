@@ -1473,7 +1473,8 @@ function renderKaldikDinamis(data) {
         }).join('');
 
         container.innerHTML = `<div class="tp-wrapper-root" id="${filterId}">${filterBarHtml}${groupsHtml}</div>`; 
-
+      });
+    }
     // ================= PENGUMPULAN TUGAS SISWA & PANTAUAN GURU =================
     function bukaModalKumpul(idLKPD, judulLKPD) {
       document.getElementById('kumpul-id-lkpd').value = idLKPD;
