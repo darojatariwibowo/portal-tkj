@@ -1317,30 +1317,30 @@ function renderKaldikDinamis(data) {
           return;
         }
 
-        // Tampilkan urut kronologis (Unit 01 di atas -> Unit 11 di bawah)
-        container.innerHTML = items.map(item => {
+       // Tampilkan terkelompok rapi berdasarkan TP (TP1, TP2, TP3, dst.) di dalam tiap kategori
+        const renderSatuKartuDokumen = (item) => {
           const idDok = item[0];
           const waktu = formatWaktuIndo(item[1]);
-          const judul = item[4];
+          const judul = item[4] || "";
           const desc = item[5];
           const namaFile = item[6];
           const linkView = item[7];
           const linkDownload = item[8];
           const linkVideo = item[9];
           const statusDok = (item[10] || "AKTIF").toString().toUpperCase().trim();
-        const isHidden = (statusDok === "HIDDEN");
-        if (currentRole !== "admin" && isHidden) return "";
-        const badgeHidden = (currentRole === "admin" && isHidden)
-          ? `<span style="background:#fef3c7; color:#b45309; font-size:11px; padding:2px 8px; border-radius:99px; margin-left:8px; font-weight:600;">Tersembunyi dari Siswa</span>`
-          : "";
-          
+          const isHidden = (statusDok === "HIDDEN");
+          if (currentRole !== "admin" && isHidden) return "";
+          const badgeHidden = (currentRole === "admin" && isHidden)
+            ? `<span style="background:#fef3c7; color:#b45309; font-size:11px; padding:2px 8px; border-radius:99px; margin-left:8px; font-weight:600;">Tersembunyi dari Siswa</span>`
+            : "";
+
           let extraHtml = "";
           if (kat === "VIDEO" && linkVideo) {
             const embedUrl = ubahKeEmbedYouTube(linkVideo);
             if (embedUrl) {
               extraHtml += `<iframe class="video-frame" src="${embedUrl}" allowfullscreen></iframe>`;
             } else {
-              extraHtml += `<div style="margin-bottom:10px;"><a href="${linkVideo}" target="_blank" class="btn-sm btn-indigo">▶️ Tonton Video di YouTube</a></div>`;
+              extraHtml += `<div style="margin-bottom:10px;"><a href="${linkVideo}" target="_blank" class="btn-sm btn-indigo">▶ Tonton Video di YouTube</a></div>`;
             }
           }
           if (kat === "JOBSHEET" && desc) {
@@ -1358,41 +1358,41 @@ function renderKaldikDinamis(data) {
             actionBtns += `<a href="${linkDownload}" target="_blank" class="btn-sm btn-emerald">📥 Download File Asli (${namaFile || "Dokumen"})</a>`;
           }
           if (linkView && kat !== "VIDEO") {
-            actionBtns += `<a href="${linkView}" target="_blank" class="btn-sm btn-sky">👁️ Pratinjau Drive</a>`;
+            actionBtns += `<a href="${linkView}" target="_blank" class="btn-sm btn-sky">👁 Pratinjau Drive</a>`;
           }
           if (currentRole === "admin") {
-          if (isHidden) {
-            actionBtns += `<button class="btn-sm" style="background:#10b981; color:#fff;" onclick="ubahVisibilitasDokumen('${idDok}', 'AKTIF')">👁️ Tampilkan ke Siswa</button>`;
-          } else {
-            actionBtns += `<button class="btn-sm" style="background:#f59e0b; color:#fff;" onclick="ubahVisibilitasDokumen('${idDok}', 'HIDDEN')">🙈 Sembunyikan</button>`;
+            if (isHidden) {
+              actionBtns += `<button class="btn-sm" style="background:#10b981; color:#fff;" onclick="ubahVisibilitasDokumen('${idDok}', 'AKTIF')">👁 Tampilkan ke Siswa</button>`;
+            } else {
+              actionBtns += `<button class="btn-sm" style="background:#f59e0b; color:#fff;" onclick="ubahVisibilitasDokumen('${idDok}', 'HIDDEN')">🙈 Sembunyikan</button>`;
+            }
           }
-        }
           if (kat === "LKPD") {
             if (currentRole === "siswa") {
               const sudahKumpul = semuaDataTugas.find(t => (t[2] || "").toString() === idDok && (t[4] || "").toString().trim() === currentUser.nisn);
-             if (sudahKumpul) {
-              actionBtns += `<span class="status-ok" style="padding:7px 12px; font-size:12.5px;">✅ Sudah Mengumpulkan (${formatWaktuIndo(sudahKumpul[0])})</span>`;
-              actionBtns += `<button class="btn-sm btn-indigo" onclick="bukaModalKumpul('${idDok}', '${judul.replace(/'/g, "\\'")}')">🔄 Kirim Ulang / Revisi</button>`;
-            } else {
+              if (sudahKumpul) {
+                actionBtns += `<span class="status-ok" style="padding:7px 12px; font-size:12.5px;">✅ Sudah Mengumpulkan (${formatWaktuIndo(sudahKumpul[0])})</span>`;
+                actionBtns += `<button class="btn-sm btn-indigo" onclick="bukaModalKumpul('${idDok}', '${judul.replace(/'/g, "\\'")}')">🔄 Kirim Ulang / Revisi</button>`;
+              } else {
                 actionBtns += `<button class="btn-sm btn-indigo" onclick="bukaModalKumpul('${idDok}', '${judul.replace(/'/g, "\\'")}')">📤 Upload Jawaban Tugas</button>`;
               }
             } else {
-            const listKumpul = semuaDataTugas.filter(t => (t[2] || "").toString() === idDok);
-            const jmlKumpul = listKumpul.length;
-            const urlFolderUnit = listKumpul.find(t => t[11]) ? listKumpul.find(t => t[11])[11] : "";
-            if (urlFolderUnit) {
-              actionBtns += `<a href="${urlFolderUnit}" target="_blank" class="btn-sm btn-emerald" style="text-decoration:none;">📂 Buka Folder Unit (${jmlKumpul} siswa)</a>`;
-            } else {
-              actionBtns += `<span class="status-ok" style="padding:6px 10px;">📁 Folder Tugas Unit: ${jmlKumpul} siswa mengumpulkan</span>`;
+              const listKumpul = semuaDataTugas.filter(t => (t[2] || "").toString() === idDok);
+              const jmlKumpul = listKumpul.length;
+              const urlFolderUnit = listKumpul.find(t => t[11]) ? listKumpul.find(t => t[11])[11] : "";
+              if (urlFolderUnit) {
+                actionBtns += `<a href="${urlFolderUnit}" target="_blank" class="btn-sm btn-emerald" style="text-decoration:none;">📂 Buka Folder Unit (${jmlKumpul})</a>`;
+              } else {
+                actionBtns += `<span class="status-ok" style="padding:6px 10px;">📁 Folder Tugas Unit: ${jmlKumpul} siswa mengumpulkan</span>`;
+              }
             }
           }
-          }
           if (currentRole === "admin" && kat !== "LKPD") {
-            actionBtns += `<button class="btn-sm btn-danger" onclick="hapusDokumen('${idDok}')">🗑️ Hapus</button>`;
+            actionBtns += `<button class="btn-sm btn-danger" onclick="hapusDokumen('${idDok}')">🗑 Hapus</button>`;
           }
 
           return `
-            <div class="doc-card">
+            <div class="doc-card" style="margin-bottom:10px;">
               <div class="doc-card-header">
                 <div>
                   <div class="doc-card-title">${judul}${badgeHidden}</div>
@@ -1402,9 +1402,77 @@ function renderKaldikDinamis(data) {
               ${extraHtml}
               <div class="doc-actions">${actionBtns}</div>
             </div>`;
+        };
+
+        // Kelompokkan item berdasarkan pola TP1, TP2, TP3, dst. pada judul
+        const kelompokTP = {};
+        const urutanTP = [];
+        items.forEach(item => {
+          if (currentRole !== "admin" && (item[10] || "AKTIF").toString().toUpperCase().trim() === "HIDDEN") return;
+          const jdl = (item[4] || "").toString();
+          const matchTP = jdl.match(/TP\s*0*(\d+)/i);
+          const keyTP = matchTP ? `TP ${parseInt(matchTP[1], 10)}` : "Materi Umum / Lainnya";
+          if (!kelompokTP[keyTP]) {
+            kelompokTP[keyTP] = [];
+            urutanTP.push(keyTP);
+          }
+          kelompokTP[keyTP].push(item);
+        });
+
+        // Urutkan TP 1, TP 2, TP 3 secara numerik
+        urutanTP.sort((a, b) => {
+          const na = a.match(/\d+/);
+          const nb = b.match(/\d+/);
+          if (na && nb) return Number(na[0]) - Number(nb[0]);
+          if (na) return -1;
+          if (nb) return 1;
+          return a.localeCompare(b);
+        });
+
+        // Jika hanya ada 1 kelompok atau belum pakai kode TP, tampilkan langsung + bar filter
+        const filterId = `tp-filter-${kat}`;
+        let filterBarHtml = "";
+        if (urutanTP.length > 1) {
+          const tombolTP = urutanTP.map(tp => {
+            const slug = tp.replace(/\s+/g, '-');
+            return `<button type="button" class="btn-sm" style="background:#e2e8f0; color:#1e293b; border-radius:99px; font-weight:600;" onclick="
+              const parent = this.closest('.tp-wrapper-root');
+              parent.querySelectorAll('.tp-group-box').forEach(el => el.style.display = (el.dataset.tp === '${slug}') ? 'block' : 'none');
+              parent.querySelectorAll('.tp-pill-btn').forEach(b => { b.style.background='#e2e8f0'; b.style.color='#1e293b'; });
+              this.style.background='#1d4ed8'; this.style.color='#fff';
+            " class="tp-pill-btn">${tp} (${kelompokTP[tp].length})</button>`;
+          }).join('');
+
+          filterBarHtml = `
+            <div style="display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin-bottom:14px; padding:8px 12px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px;">
+              <span style="font-size:0.8rem; font-weight:700; color:#475569; margin-right:4px;">🗂 Filter TP:</span>
+              <button type="button" class="btn-sm tp-pill-btn" style="background:#1d4ed8; color:#fff; border-radius:99px; font-weight:600;" onclick="
+                const parent = this.closest('.tp-wrapper-root');
+                parent.querySelectorAll('.tp-group-box').forEach(el => el.style.display = 'block');
+                parent.querySelectorAll('.tp-pill-btn').forEach(b => { b.style.background='#e2e8f0'; b.style.color='#1e293b'; });
+                this.style.background='#1d4ed8'; this.style.color='#fff';
+              ">Semua TP (${items.length})</button>
+              ${tombolTP}
+            </div>`;
+        }
+
+        const groupsHtml = urutanTP.map((tp, idxTP) => {
+          const slug = tp.replace(/\s+/g, '-');
+          const daftarKartu = kelompokTP[tp].map(renderSatuKartuDokumen).join('');
+          const terbuka = idxTP === 0 ? "open" : "";
+          return `
+            <details class="tp-group-box" data-tp="${slug}" ${terbuka} style="margin-bottom:12px; border:1px solid #cbd5e1; border-radius:12px; background:#ffffff; overflow:hidden; box-shadow:0 1px 3px rgba(0,0,0,0.04);">
+              <summary style="padding:12px 16px; background:linear-gradient(90deg, #eff6ff 0%, #f8fafc 100%); cursor:pointer; font-weight:700; color:#1e3a8a; display:flex; align-items:center; justify-content:space-between; list-style:none;">
+                <span>📁 ${tp}</span>
+                <span style="background:#dbeafe; color:#1d4ed8; font-size:0.78rem; padding:3px 10px; border-radius:99px;">${kelompokTP[tp].length} Item • Klik untuk buka/tutup</span>
+              </summary>
+              <div style="padding:12px 14px; background:#f8fafc;">
+                ${daftarKartu}
+              </div>
+            </details>`;
         }).join('');
-      });
-    }
+
+        container.innerHTML = `<div class="tp-wrapper-root" id="${filterId}">${filterBarHtml}${groupsHtml}</div>`; 
 
     // ================= PENGUMPULAN TUGAS SISWA & PANTAUAN GURU =================
     function bukaModalKumpul(idLKPD, judulLKPD) {
