@@ -1031,11 +1031,21 @@
       }
     }
 
+  function cekKecocokanPembimbingPKL(rowSiswa) {
+      if (currentRole !== "admin") return true;
+      const pembimbing = (rowSiswa[5] || "GURU-01").toString().trim().toUpperCase();
+      const idGuruLogin = (currentUser.id || "GURU-01").toString().trim().toUpperCase();
+      // Setiap guru (termasuk GURU-01) hanya melihat anak bimbingannya sendiri di ruang PKL
+      return pembimbing === idGuruLogin;
+    }
+
     function dapatkanSiswaMapelIni(kelasMapel, isPKL) {
       if (isPKL) {
         return semuaDataSiswa.filter(s => {
           const isBimbingan = (s[4] || "").toString().trim().toUpperCase() === "YA";
-          return isBimbingan && cekKecocokanKelas(kelasMapel, (s[2] || "").toString());
+          return isBimbingan &&
+                 cekKecocokanKelas(kelasMapel, (s[2] || "").toString()) &&
+                 cekKecocokanPembimbingPKL(s);
         });
       }
       return semuaDataSiswa.filter(s => {
@@ -2269,12 +2279,22 @@ function renderKaldikDinamis(data) {
       btn.innerText = "🚀 KIRIM ABSENSI PKL SEKARANG";
     }
 
-  function renderMonitorPKL(rows) {
+function dapatkanSetNisnBimbinganPKL(kelasMapel) {
+      const daftar = semuaDataSiswa.filter(s => {
+        const isBimbingan = (s[4] || "").toString().trim().toUpperCase() === "YA";
+        if (!isBimbingan) return false;
+        const cocokKls = kelasMapel ? cekKecocokanKelas(kelasMapel, (s[2] || "").toString()) : true;
+        return cocokKls && cekKecocokanPembimbingPKL(s);
+      });
+      return new Set(daftar.map(s => (s[0] || "").toString().trim()));
+    }
+
+    function renderMonitorPKL(rows) {
       const kelasEl = document.getElementById('ws-kelas-badge');
       const kelasMapel = kelasEl ? kelasEl.innerText.trim() : "";
-      const filteredRows = kelasMapel
-        ? rows.filter(r => cekKecocokanKelas(kelasMapel, (r[3] || "").toString()))
-        : rows;
+      const setNisnBimbingan = dapatkanSetNisnBimbinganPKL(kelasMapel);
+
+      const filteredRows = rows.filter(r => setNisnBimbingan.has((r[2] || "").toString().trim()));
 
       document.getElementById('stat-pkl-total').innerText = filteredRows.length;
       document.getElementById('stat-pkl-pagi').innerText = filteredRows.filter(r => (r[5] || "").includes("Masuk")).length;
@@ -2287,7 +2307,8 @@ function renderKaldikDinamis(data) {
       const siswaPKLBimbingan = semuaDataSiswa.filter(s => {
         const isBimbingan = (s[4] || "").toString().trim().toUpperCase() === "YA";
         if (!isBimbingan) return false;
-        return kelasMapel ? cekKecocokanKelas(kelasMapel, (s[2] || "").toString()) : true;
+        const cocokKls = kelasMapel ? cekKecocokanKelas(kelasMapel, (s[2] || "").toString()) : true;
+        return cocokKls && cekKecocokanPembimbingPKL(s);
       });
       const now = new Date();
       const dd = String(now.getDate()).padStart(2, '0');
@@ -2306,7 +2327,7 @@ function renderKaldikDinamis(data) {
 
       const tbodyBelum = document.getElementById('tabel-belum-absen-pkl');
       if (belumAbsen.length === 0) {
-        tbodyBelum.innerHTML = '<tr><td colspan="5" style="text-align:center; color:#166534; font-weight:bold;">🎉 Seluruh siswa bimbingan PKL kelas ini sudah mengirim presensi hari ini!</td></tr>';
+        tbodyBelum.innerHTML = '<tr><td colspan="5" style="text-align:center; color:#166534; font-weight:bold;">🎉 Seluruh siswa bimbingan PKL Anda sudah mengirim presensi hari ini!</td></tr>';
         return;
       }
 
@@ -2325,9 +2346,10 @@ function renderKaldikDinamis(data) {
       const q = document.getElementById('cari-pkl-admin').value.toLowerCase();
       const kelasEl = document.getElementById('ws-kelas-badge');
       const kelasMapel = kelasEl ? kelasEl.innerText.trim() : "";
+      const setNisnBimbingan = dapatkanSetNisnBimbinganPKL(kelasMapel);
+
       const filtered = semuaDataPKL.filter(r => {
-        const cocokKelas = kelasMapel ? cekKecocokanKelas(kelasMapel, (r[3] || "").toString()) : true;
-        if (!cocokKelas) return false;
+        if (!setNisnBimbingan.has((r[2] || "").toString().trim())) return false;
         return (r[1] || "").toString().toLowerCase().includes(q) ||
                (r[2] || "").toString().toLowerCase().includes(q) ||
                (r[4] || "").toString().toLowerCase().includes(q);
