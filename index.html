@@ -800,18 +800,43 @@
       const pin = document.getElementById('input-pin').value.trim();
       const btn = document.getElementById('btn-login-admin');
       const msg = document.getElementById('msg-admin');
-      if (!pin) { msg.innerText = "Masukkan PIN Admin terlebih dahulu!"; return; }
+      if (!pin) { msg.innerText = "Masukkan PIN Guru / Admin terlebih dahulu!"; return; }
 
       btn.disabled = true; btn.innerText = "Memverifikasi PIN..."; msg.innerText = "";
       try {
+        // 1. Cek langsung ke tab Master_Guru melalui API_URL
+        const resData = await fetch(API_URL);
+        const dataServer = await resData.json();
+        const daftarGuru = dataServer.gurus || [];
+
+        const cocokGuru = daftarGuru.find(g => String(g[2] || "").trim() === pin);
+        if (cocokGuru) {
+          const rawMapel = String(cocokGuru[3] || "").trim();
+          const daftarMapel = rawMapel.toUpperCase() === "ALL"
+            ? ["ALL"]
+            : rawMapel.split(",").map(m => m.trim().toUpperCase()).filter(Boolean);
+
+          masukAplikasi("admin", {
+            id: String(cocokGuru[0] || "").trim(),
+            nama: String(cocokGuru[1] || "Guru TKJ").trim(),
+            daftarMapel: daftarMapel,
+            peran: String(cocokGuru[4] || "GURU").trim().toUpperCase()
+          });
+          btn.disabled = false; btn.innerText = "MASUK SEBAGAI ADMINISTRATOR";
+          return;
+        }
+
+        // 2. Cadangan: Cek PIN lama di tab Konfigurasi jika belum terdaftar di Master_Guru
         const res = await fetch(API_URL, { method: "POST", body: JSON.stringify({ action: "loginAdmin", pin: pin }) });
         const hasil = await res.json();
         if (hasil.status === "success") {
-          masukAplikasi("admin", { nama: "Pak Darojat Ariwibowo" });
+          masukAplikasi("admin", { id: "ADMIN", nama: "Pak Darojat Ariwibowo", daftarMapel: ["ALL"], peran: "SUPERADMIN" });
         } else {
-          msg.innerText = hasil.message || "PIN salah!";
+          msg.innerText = hasil.message || "PIN tidak terdaftar di Master_Guru!";
         }
-      } catch (err) { msg.innerText = "Gagal terhubung ke server."; }
+      } catch (err) {
+        msg.innerText = "Gagal terhubung ke server.";
+      }
       btn.disabled = false; btn.innerText = "MASUK SEBAGAI ADMINISTRATOR";
     }
 
@@ -846,9 +871,15 @@
       document.getElementById('app-screen').style.display = 'block';
 
       if (role === "admin") {
-        document.getElementById('role-badge').innerText = "● ADMIN GURU";
-        document.getElementById('greeting-text').innerText = "Selamat Mengajar, " + user.nama;
+        const namaTampil = user.nama || "ADMIN GURU";
+        const isSuperAdmin = !user.daftarMapel || user.daftarMapel.includes("ALL") || user.peran === "SUPERADMIN";
+        document.getElementById('role-badge').innerText = "● " + namaTampil.toUpperCase();
+        document.getElementById('greeting-text').innerText = "Selamat Mengajar, " + namaTampil;
         document.getElementById('rekap-tugas-admin').style.display = "block";
+
+        // Sembunyikan tombol "+ Tambah Mapel Khusus" jika bukan Super Admin
+        const btnTambahMapel = document.getElementById('btn-buka-modal-mapel');
+        if (btnTambahMapel) btnTambahMapel.style.display = isSuperAdmin ? "inline-flex" : "none";
       } else {
         document.getElementById('role-badge').innerText = "● SISWA TERVERIFIKASI";
         document.getElementById('greeting-text').innerText = `Halo, ${user.nama} (${user.kelas})`;
@@ -950,6 +981,13 @@
           } else {
             if ((currentUser.statusKBM || "AKTIF").toUpperCase() !== "AKTIF") return;
             if (!cekKecocokanKelas(m[1], currentUser.kelas)) return;
+          }
+        } else if (currentRole === "admin") {
+          // Saring mapel sesuai jatah masing-masing guru di Master_Guru
+          const jatahMapel = currentUser.daftarMapel || ["ALL"];
+          if (!jatahMapel.includes("ALL")) {
+            const idMapelIni = (m[0] || "").toString().trim().toUpperCase();
+            if (!jatahMapel.includes(idMapelIni)) return;
           }
         }
 
