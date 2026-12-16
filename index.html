@@ -1033,7 +1033,10 @@
 
     function dapatkanSiswaMapelIni(kelasMapel, isPKL) {
       if (isPKL) {
-        return semuaDataSiswa.filter(s => (s[4] || "").toString().trim().toUpperCase() === "YA");
+        return semuaDataSiswa.filter(s => {
+          const isBimbingan = (s[4] || "").toString().trim().toUpperCase() === "YA";
+          return isBimbingan && cekKecocokanKelas(kelasMapel, (s[2] || "").toString());
+        });
       }
       return semuaDataSiswa.filter(s => {
         const stKbm = (s[3] || "AKTIF").toString().trim().toUpperCase();
@@ -2266,16 +2269,26 @@ function renderKaldikDinamis(data) {
       btn.innerText = "🚀 KIRIM ABSENSI PKL SEKARANG";
     }
 
-    function renderMonitorPKL(rows) {
-      document.getElementById('stat-pkl-total').innerText = rows.length;
-      document.getElementById('stat-pkl-pagi').innerText = rows.filter(r => (r[5] || "").includes("Masuk")).length;
-      document.getElementById('stat-pkl-pulang').innerText = rows.filter(r => (r[5] || "").includes("Pulang")).length;
-      tampilkanBarisPKL(rows);
-      hitungBelumAbsenPKL(rows);
+  function renderMonitorPKL(rows) {
+      const kelasEl = document.getElementById('ws-kelas-badge');
+      const kelasMapel = kelasEl ? kelasEl.innerText.trim() : "";
+      const filteredRows = kelasMapel
+        ? rows.filter(r => cekKecocokanKelas(kelasMapel, (r[3] || "").toString()))
+        : rows;
+
+      document.getElementById('stat-pkl-total').innerText = filteredRows.length;
+      document.getElementById('stat-pkl-pagi').innerText = filteredRows.filter(r => (r[5] || "").includes("Masuk")).length;
+      document.getElementById('stat-pkl-pulang').innerText = filteredRows.filter(r => (r[5] || "").includes("Pulang")).length;
+      tampilkanBarisPKL(filteredRows);
+      hitungBelumAbsenPKL(filteredRows, kelasMapel);
     }
 
-    function hitungBelumAbsenPKL(rows) {
-      const siswaPKLBimbingan = semuaDataSiswa.filter(s => (s[4] || "").toString().trim().toUpperCase() === "YA");
+    function hitungBelumAbsenPKL(rows, kelasMapel) {
+      const siswaPKLBimbingan = semuaDataSiswa.filter(s => {
+        const isBimbingan = (s[4] || "").toString().trim().toUpperCase() === "YA";
+        if (!isBimbingan) return false;
+        return kelasMapel ? cekKecocokanKelas(kelasMapel, (s[2] || "").toString()) : true;
+      });
       const now = new Date();
       const dd = String(now.getDate()).padStart(2, '0');
       const mm = String(now.getMonth() + 1).padStart(2, '0');
@@ -2293,7 +2306,7 @@ function renderKaldikDinamis(data) {
 
       const tbodyBelum = document.getElementById('tabel-belum-absen-pkl');
       if (belumAbsen.length === 0) {
-        tbodyBelum.innerHTML = '<tr><td colspan="5" style="text-align:center; color:#166534; font-weight:bold;">🎉 Seluruh siswa bimbingan PKL sudah mengirim presensi hari ini!</td></tr>';
+        tbodyBelum.innerHTML = '<tr><td colspan="5" style="text-align:center; color:#166534; font-weight:bold;">🎉 Seluruh siswa bimbingan PKL kelas ini sudah mengirim presensi hari ini!</td></tr>';
         return;
       }
 
@@ -2310,11 +2323,15 @@ function renderKaldikDinamis(data) {
 
     function filterTabelPKL() {
       const q = document.getElementById('cari-pkl-admin').value.toLowerCase();
-      const filtered = semuaDataPKL.filter(r => 
-        (r[1] || "").toString().toLowerCase().includes(q) ||
-        (r[2] || "").toString().toLowerCase().includes(q) ||
-        (r[4] || "").toString().toLowerCase().includes(q)
-      );
+      const kelasEl = document.getElementById('ws-kelas-badge');
+      const kelasMapel = kelasEl ? kelasEl.innerText.trim() : "";
+      const filtered = semuaDataPKL.filter(r => {
+        const cocokKelas = kelasMapel ? cekKecocokanKelas(kelasMapel, (r[3] || "").toString()) : true;
+        if (!cocokKelas) return false;
+        return (r[1] || "").toString().toLowerCase().includes(q) ||
+               (r[2] || "").toString().toLowerCase().includes(q) ||
+               (r[4] || "").toString().toLowerCase().includes(q);
+      });
       tampilkanBarisPKL(filtered);
     }
 
