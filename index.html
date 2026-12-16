@@ -912,9 +912,19 @@
     function cekKecocokanKelas(kelasMapel, kelasSiswa) {
       const km = (kelasMapel || "").toUpperCase();
       const ks = (kelasSiswa || "").toUpperCase();
-      if (ks.includes("XII")) return km.includes("XII");
-      if (ks.includes("XI")) return km.includes("XI") && !km.includes("XII");
-      if (ks.includes("X")) return km.includes("X") && !km.includes("XI");
+
+      let tingkatCocok = true;
+      if (ks.includes("XII")) tingkatCocok = km.includes("XII");
+      else if (ks.includes("XI")) tingkatCocok = km.includes("XI") && !km.includes("XII");
+      else if (ks.includes("X")) tingkatCocok = km.includes("X") && !km.includes("XI");
+      if (!tingkatCocok) return false;
+
+      const rombelMapel = km.match(/\b[1-9]\b/g);
+      if (rombelMapel && rombelMapel.length > 0) {
+        const rombelSiswa = ks.match(/\b[1-9]\b/g);
+        if (!rombelSiswa) return false;
+        return rombelSiswa.some(r => rombelMapel.includes(r));
+      }
       return true;
     }
 
@@ -1566,7 +1576,9 @@ function renderKaldikDinamis(data) {
     let semesterAktifNilai = "Semester 1";
 
     function dapatkanKunciMapelSemester(namaMapel) {
-      return `${namaMapel.trim()} [${semesterAktifNilai}]`;
+      const kelasEl = document.getElementById('ws-kelas-badge');
+      const kelasStr = kelasEl ? kelasEl.innerText.trim() : "";
+      return kelasStr ? `${namaMapel.trim()} - ${kelasStr} [${semesterAktifNilai}]` : `${namaMapel.trim()} [${semesterAktifNilai}]`;
     }
 
     function gantiSemesterNilai() {
