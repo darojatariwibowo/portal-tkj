@@ -820,7 +820,8 @@
             id: String(cocokGuru[0] || "").trim(),
             nama: String(cocokGuru[1] || "Guru TKJ").trim(),
             daftarMapel: daftarMapel,
-            peran: String(cocokGuru[4] || "GURU").trim().toUpperCase()
+            peran: String(cocokGuru[4] || "GURU").trim().toUpperCase(),
+            token: String(cocokGuru[5] || "").trim()
           });
           btn.disabled = false; btn.innerText = "MASUK SEBAGAI ADMINISTRATOR";
           return;
@@ -913,7 +914,13 @@
       try {
         const res = await fetch(API_URL);
         const data = await res.json();
-        document.getElementById('input-token-baru').value = data.token;
+        let tokenTampil = data.token || "";
+        if (currentRole === "admin" && currentUser && currentUser.id && data.gurus) {
+          const me = data.gurus.find(g => String(g[0] || "").trim() === currentUser.id);
+          if (me && me[5]) tokenTampil = String(me[5]).trim();
+          else if (currentUser.token) tokenTampil = currentUser.token;
+        }
+        document.getElementById('input-token-baru').value = tokenTampil;
         semuaDataSiswa = data.siswas || [];
         semuaDataPKL = data.pklLogs || [];
         semuaDataNilai = data.nilais || [];
@@ -2337,12 +2344,17 @@ function renderKaldikDinamis(data) {
     }
 
     // ================= FUNGSI ADMIN & NAVIGASI LAINNYA =================
-    async function simpanTokenBaru() {
-      const tokenBaru = document.getElementById('input-token-baru').value.trim();
+   async function simpanTokenBaru() {
+      const tokenBaru = document.getElementById('input-token-baru').value.trim().toUpperCase();
       if (!tokenBaru) return;
-      showToast("Menyimpan token baru...");
-      await fetch(API_URL, { method: "POST", body: JSON.stringify({ action: "updateToken", tokenBaru: tokenBaru }) });
-      showToast("Token berhasil diubah ke: " + tokenBaru.toUpperCase());
+      showToast("Menyimpan token pribadi Anda...");
+      await fetch(API_URL, {
+        method: "POST",
+        body: JSON.stringify({ action: "updateToken", tokenBaru: tokenBaru, idGuru: currentUser.id || "" })
+      });
+      currentUser.token = tokenBaru;
+      simpanSesi();
+      showToast("✅ Token kelas Anda berhasil diubah ke: " + tokenBaru);
     }
 
     async function toggleStatusMapel(idMapel) {
